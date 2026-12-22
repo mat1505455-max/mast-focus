@@ -32,7 +32,7 @@ test('asking once, on the tied screen, and then every voyage is announced', asyn
     await page.click('#notify');
     await expect(page.locator('#notify')).toBeHidden();
     await expect.poll(() => told).toEqual([{ endpoint: ENDPOINT, seconds: 1500 }]);
-    expect(await page.evaluate(() => window.shown)).toEqual(['Tied to the mast until 12:25']);
+    expect(await page.evaluate(() => window.shown)).toEqual([]); // only the end is announced
     expect(await page.evaluate(async () => (await caches.match('./note', { cacheName: 'note' })).json())).toEqual({ title: 'You made it through!', body: '25 minutes, 25 coins.' });
 
     await page.clock.fastForward(25 * 60 * 1000);

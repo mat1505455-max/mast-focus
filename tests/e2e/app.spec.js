@@ -131,9 +131,9 @@ test('ships: earn coins, buy one, and sail it', async ({ page }) => {
     await page.evaluate(() => localStorage.setItem('mast_focus_log', JSON.stringify([1, 2].map((i) =>
         ({ id: String(i), status: 'finished', minutes: 60, startedAt: 0, endedAt: 1, pulls: [] })))));
     await page.click('[data-go="voyages"]');
-    await page.click('[data-go="ships"]');
+    await page.click('[data-screen="voyages"] [data-go="ships"]');
     const action = page.locator('#ships-action');
-    await expect(page.locator('#ships-coins')).toHaveText('120 coins');
+    await expect(page.locator('#ships-coins')).toHaveText('120');
     await expect(page.locator('#ships-title')).toHaveText('Fishing boat');
     await expect(action).toBeDisabled();
 
@@ -144,7 +144,7 @@ test('ships: earn coins, buy one, and sail it', async ({ page }) => {
     await expect(action).toHaveText('Buy for 100 coins');
     await action.click();
     await expect(action).toHaveText('Your ship');
-    await expect(page.locator('#ships-coins')).toHaveText('20 coins');
+    await expect(page.locator('#ships-coins')).toHaveText('20');
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
 
     await page.reload();
@@ -171,7 +171,12 @@ test('the dial says when it ends, and the first screen how much was done today',
     await page.clock.fastForward(66 * 60 * 1000);
     await visible(page, 'end').locator('[data-go="home"]').click();
     await expect(page.locator('#today')).toHaveText('1 h 15 min focused today');
+    await expect(page.locator('#coins')).toHaveAccessibleName('75 coins');
+    await expect(page.locator('#coins')).toHaveText('75');
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    await page.click('#coins'); // the coins open the ships, and Back returns here
+    await page.click('#ships-back');
+    await expect(visible(page, 'home')).toBeVisible();
     for (const [width, height] of [[320, 568], [375, 812], [393, 659], [393, 852], [430, 932]]) { // the text stays between the mast and the edge
         await page.setViewportSize({ width, height });
         const gaps = await page.evaluate(() => {

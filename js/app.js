@@ -48,6 +48,13 @@
     const voyages = () => E.voyages(store.get(KEYS.log, []));
     const fleet = () => store.get(KEYS.fleet, null) || Ships.newFleet();
 
+    function showCoins(el) {
+        const n = Ships.coins(voyages().minutes, fleet().owned);
+        el.querySelector('b').textContent = n;
+        el.setAttribute('aria-label', t('shipCoins', { n }));
+        return n;
+    }
+
     // --- Screens ---
 
     const NIGHT = ['tied', 'beg', 'away'];
@@ -59,6 +66,8 @@
             const minutes = E.minutesToday(store.get(KEYS.log, []), Date.now());
             $('today').hidden = minutes < 1;
             $('today-time').textContent = t('todayTime', { minutes });
+            showCoins($('coins'));
+            $('coins').hidden = voyages().minutes < 1;
             $('dial').append(dial.el);
             dial.choose();
             holdControl = Hold.mountHold($('tie'), {
@@ -114,7 +123,6 @@
 
     const notify = () => Push.start({
         endsAt: session.endsAt,
-        tied: t('noticeTied', { time: E.formatTime(session.endsAt) }),
         ended: { title: t('finishedTitle'), body: t('noticeEnded', { minutes: session.minutes }) }
     });
 
@@ -175,11 +183,10 @@
 
     function drawShips() {
         const { owned, sailing } = fleet();
-        const coins = Ships.coins(voyages().minutes, owned);
+        const coins = showCoins($('ships-coins'));
         const { price } = Ships.get(shown);
         const missing = price - coins;
         $('ships-title').textContent = t('shipName', { id: shown });
-        $('ships-coins').textContent = t('shipCoins', { n: coins });
         $('ships-picture').innerHTML = Voyages.arrival({ ship: shown });
         $('ships-list').replaceChildren(...Ships.SHIPS.map(({ id }) => {
             const button = document.createElement('button');
@@ -223,7 +230,10 @@
     // --- Events ---
 
     document.querySelectorAll('[data-go]').forEach((el) =>
-        el.addEventListener('click', () => show(el.dataset.go)));
+        el.addEventListener('click', () => {
+            if (el.dataset.go === 'ships') $('ships-back').dataset.go = screen; // the ships open from two places
+            show(el.dataset.go);
+        }));
 
     $('ships-action').addEventListener('click', () => {
         const before = fleet();

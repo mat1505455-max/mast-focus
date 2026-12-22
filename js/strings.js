@@ -27,7 +27,6 @@
 
         untie: 'Untie me',
         notify: 'Notify me when it ends',
-        noticeTied: 'Tied to the mast until {time}',
         noticeEnded: ({ minutes }) => `${count(minutes, 'minute', 'minutes')}, ${count(minutes, 'coin', 'coins')}.`,
 
         begTitle: 'Give it a minute.',

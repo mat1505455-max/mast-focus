@@ -1,6 +1,5 @@
-// Notifications on the phone: one when you are tied, that stays on the Lock Screen, and one when the voyage ends.
-// The first is shown from here. For the second a small server knocks when the time is up (see server/worker.js), and
-// sw.js shows the text that was left for it here, so the server never sees it.
+// One notification, when the voyage ends. A small server knocks when the time is up (see server/worker.js), and sw.js
+// shows the text that was left for it here, so the server never sees it.
 (function (root) {
     const MF = root.MF = root.MF || {};
     const SERVER = 'https://mast-focus-push.mast-focus-push.workers.dev';
@@ -28,12 +27,11 @@
 
     const closeAll = async (registration) => (await registration.getNotifications()).forEach((notice) => notice.close());
 
-    // `tied` is shown now, and `ended` ({ title, body }) when the time comes
-    const start = ({ endsAt, tied, ended }) => later(async () => {
+    // `ended` ({ title, body }) is shown when the time comes
+    const start = ({ endsAt, ended }) => later(async () => {
         const registration = await navigator.serviceWorker.ready;
         await (await caches.open('note')).put(NOTE, new Response(JSON.stringify(ended)));
         await closeAll(registration);
-        await registration.showNotification(tied, { tag: 'voyage', silent: true, icon: 'images/icon-192.png' });
         const { endpoint } = await subscribe(registration);
         await tell(endpoint, Math.max(0, Math.round((endsAt - Date.now()) / 1000)));
     });

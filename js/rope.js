@@ -1,4 +1,5 @@
-// The sound of the rope: it drags around the wood for almost a second, creaks as it is pulled, and bites when the turn closes.
+// The sound of the rope: it creaks around the wood for almost a second as it is pulled, and bites when the turn closes.
+// There is no steady noise in it, because that sounds like the sea: the rope is only heard in separate small slips.
 // Every turn is tighter, so it is higher, louder and creaks more. The sound is worked out here, so there is no audio file.
 (function (root) {
     const MF = root.MF = root.MF || {};
@@ -35,21 +36,21 @@
 
         let slip = 0;      // counts up to 1, then the rope slips a little: many slips a second are a creak
         let next = 1;
-        let grain = 0;
+        let fibre = 0;
         for (let i = 0; i < length; i++) {
             const at = i / rate;
             const pull = Math.min(1, at / BITE);
             const noise = random() * 2 - 1;
 
-            // Dragging: rough noise that comes in small grabs
-            if (random() < 55 / rate) grain = 0.5 + random() * 0.5;
-            grain *= 1 - 14 / rate;
-            const drag = at < BITE ? Math.sin(Math.PI * Math.min(1, pull * 1.02)) ** 0.7 * (0.35 + grain) : 0;
+            // Dragging: single fibres that catch and let go, a few milliseconds each, with silence between them
+            if (at < BITE && random() < (30 + 60 * pull) / rate) fibre = 0.3 + random() * 0.7;
+            fibre *= 1 - 260 / rate;
+            const drag = fibre * Math.min(1, pull * 6);
             dragging[i] = (fibres[0](noise) * 1.5 + fibres[1](noise) * 0.8) * drag;
 
-            // Creaking: starts when the rope is already pulled, and slows down as it gets tight
-            const creaking = Math.max(0, Math.min(1, (pull - 0.4) / 0.25)) * (at < BITE ? 1 : Math.exp(-(at - BITE) * 16));
-            slip += (95 - 50 * pull + tight * 25) / rate;
+            // Creaking: most of the sound. It grows as the rope is pulled, and slows down as it gets tight
+            const creaking = Math.min(1, 0.25 + pull) * Math.min(1, pull * 8) * (at < BITE ? 1 : Math.exp(-(at - BITE) * 16));
+            slip += (78 - 48 * pull + tight * 22) / rate;
             let push = 0;
             if (slip >= next) { slip -= next; next = 0.75 + random() * 0.5; push = creaking * (0.6 + random() * 0.4); }
             creaks[i] = wood.reduce((sum, ring) => sum + ring(push), 0);
@@ -61,7 +62,7 @@
         }
         // Each layer is brought to the same peak first, so the mix is these three numbers
         const loudest = (data) => data.reduce((max, x) => Math.max(max, Math.abs(x)), 0);
-        const layers = [[dragging, 0.75], [creaks, 0.45 + tight * 0.5], [bite, 0.6 + tight * 0.2]].map(([data, level]) => [data, level / loudest(data)]);
+        const layers = [[dragging, 0.3], [creaks, 0.75 + tight * 0.2], [bite, 0.7 + tight * 0.2]].map(([data, level]) => [data, level / loudest(data)]);
         const out = new Float32Array(length).map((_, i) => layers.reduce((sum, [data, gain]) => sum + data[i] * gain, 0));
         const loud = (0.5 + tight * 0.3) / loudest(out);
         const fade = rate * 0.03;

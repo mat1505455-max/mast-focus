@@ -23,7 +23,10 @@
 <body>
     <main>
         <section data-screen="home" class="clock" hidden>
-            <p id="today" class="today" hidden><b id="today-time"></b> <span data-t="todayLabel"></span></p>
+            <div class="top">
+                <button type="button" class="coins" id="coins" data-go="ships" hidden><img src="images/coin.svg" alt=""><b></b></button>
+                <p id="today" class="today" hidden><b id="today-time"></b> <span data-t="todayLabel"></span></p>
+            </div>
             <h1><span data-t="homeTitle"></span> <span class="until"><span data-t="until"></span> <b></b></span></h1>
             <div class="dial-spot" id="dial"></div>
             <div class="action" id="tie"></div>
@@ -79,13 +82,13 @@
         </section>
 
         <section data-screen="ships" class="ships" hidden>
-            <p id="ships-coins" class="status" role="status"></p>
+            <p id="ships-coins" class="coins" role="status"><img src="images/coin.svg" alt=""><b></b></p>
             <div id="ships-picture"></div>
             <h1 id="ships-title"></h1>
             <div id="ships-list"></div>
             <div class="stack">
                 <button type="button" class="primary" id="ships-action"></button>
-                <button type="button" class="quiet" data-go="voyages" data-t="back"></button>
+                <button type="button" class="quiet" id="ships-back" data-go="voyages" data-t="back"></button>
             </div>
         </section>
     </main>

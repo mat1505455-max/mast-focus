@@ -5,10 +5,12 @@
     --bg: #f2ede4; --ink: #33302b; --soft: #655f55; --fill: #e6dfd2; --line: #8f8676;
     --rope: #dcbc8a; --rope-dark: #c79f63; --rope-ink: #2b1d0e;
     --sea-back: #b9cdcd; --sea-middle: #9dbcc0; --sea-front: #7fa9b1;
+    --chip-top: #cbdcda; --chip-bottom: #a5c3c6; --chip-edge: #6f98a0; --chip-ink: #20353c;
 }
 .night {
     --bg: #1f2c33; --ink: #e9e3d7; --soft: #b9beb9; --fill: #2d3d45; --line: #7f8f95;
     --sea-back: #35586b; --sea-middle: #44758b; --sea-front: #5b9bb3;
+    --chip-top: #41697c; --chip-bottom: #31525f; --chip-edge: #16232a; --chip-ink: #f2ede4;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -42,7 +44,9 @@ main > section {
 
 /* Free and tied are the same picture: heading, dial, one action. Fixed rows keep the dial in place between them. */
 .clock { grid-template-rows: 1fr 4.6rem auto 4rem 1fr; gap: 1.9rem; align-content: stretch !important; }
-.clock .today { grid-row: 1; align-self: start; font-size: min(1.1rem, 4.6vw); white-space: nowrap; color: var(--soft); }
+.clock .top { grid-row: 1; align-self: start; width: 100%; display: grid; justify-items: center; gap: 0.9rem; }
+.clock .coins { justify-self: end; }
+.clock .today { font-size: min(1.1rem, 4.6vw); white-space: nowrap; color: var(--soft); }
 .today b { font-weight: 500; color: var(--ink); }
 .clock h1 { grid-row: 2; align-self: end; font-size: min(1.75rem, 7.1vw); white-space: nowrap; }
 .until { display: block; }
@@ -51,7 +55,10 @@ main > section {
 .clock .action { grid-row: 4; width: 100%; display: grid; justify-items: center; align-items: center; }
 .clock .foot { grid-row: 5; align-self: end; }
 
-@media (max-height: 640px) { .clock { gap: 1.1rem; padding-block: 0.9rem !important; } }
+@media (max-height: 640px) {
+    .clock { gap: 1.1rem; padding-block: 0.9rem !important; }
+    .clock .top { gap: 0.3rem; margin-top: -0.25rem; }
+}
 
 /* --- Controls --- */
 
@@ -64,7 +71,23 @@ button {
 .primary { color: var(--rope-ink); background: var(--rope); }
 button { transition: opacity 0.6s ease; }
 button:disabled { cursor: default; opacity: 0.35; }
-.quiet { width: auto; min-height: 44px; padding: 0.4rem 0.25rem; font-size: 1rem; font-weight: 400; color: var(--soft); background: none; border-radius: 6px; text-decoration: none; }
+/* The other options: a leaf shape, two round corners and two sharp ones, in the colour of the sea */
+.quiet {
+    width: auto; min-height: 44px; padding: 0.4rem 1.4rem; font-size: 1rem; font-weight: 500; text-decoration: none;
+    color: var(--chip-ink); background: linear-gradient(var(--chip-top), var(--chip-bottom)); border-radius: 18px 4px; box-shadow: 0 2px 0 var(--chip-edge);
+}
+.quiet:active { transform: translateY(2px); box-shadow: none; }
+
+/* The treasure: a pirate's coin that is bigger than its frame. Always dark and gold, in the top right corner */
+.coins {
+    display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 34px; height: 34px; padding: 0 0.85rem 0 2.35rem; position: relative;
+    font-size: 1.1rem; line-height: 1; color: #ffdf8a; background: linear-gradient(#2c3d46, #17232a);
+    border: 1.5px solid #d9a336; border-radius: 999px; box-shadow: 0 2px 6px rgb(31 44 51 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.coins::after { content: ""; position: absolute; inset: -7px; } /* easier to hit */
+.coins img { position: absolute; left: -7px; top: 50%; width: 42px; height: 42px; margin-top: -21px; }
+.coins b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
 button:focus-visible, a:focus-visible, .dial:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 .dial { width: 100%; max-width: min(280px, 42dvh); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -104,7 +127,8 @@ button:focus-visible, a:focus-visible, .dial:focus-visible { outline: 2px solid 
 .voyages h1 { display: grid; margin-top: 4dvh; }
 #voyages-number { font-size: 5.5rem; font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
 #sea { position: absolute; inset: auto 0 0; }
-.ships { gap: 1rem !important; }
+.ships { position: relative; gap: 1rem !important; }
+#ships-coins { position: absolute; top: calc(1.75rem + env(safe-area-inset-top)); right: 1.4rem; }
 #ships-action:disabled { color: var(--soft); background: var(--fill); opacity: 1; }
 #ships-list { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
 .ship-choice { min-height: 0; padding: 0.35rem 0.3rem; border-radius: 16px; background: none; }
@@ -114,7 +138,8 @@ button:focus-visible, a:focus-visible, .dial:focus-visible { outline: 2px solid 
 
 .foot { width: 100%; display: flex; justify-content: center; gap: 1rem; }
 .voyages .foot { position: relative; grid-row: 4; gap: 0.4rem; justify-content: space-between; }
-.voyages .quiet { padding-inline: 0; font-size: min(1rem, 4.4vw); color: var(--ink); }
+/* On the water the options are the colour of the sails */
+.voyages .quiet { --chip-top: #fffaf0; --chip-bottom: #ecdfc8; --chip-edge: #4f7d87; flex: 1; justify-content: center; padding-inline: 0.3rem; font-size: min(1rem, 4.4vw); }
 .foot .quiet { display: inline-flex; align-items: center; }
 
 /* --- On a computer: the app is for the phone, so show the way there --- */

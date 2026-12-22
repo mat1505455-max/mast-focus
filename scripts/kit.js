@@ -9,9 +9,10 @@ const ROOT = path.join(__dirname, '..');
 const ROLES = {
     bg: 'Background', fill: 'Surface', ink: 'Text', soft: 'Quiet text', line: 'Lines',
     'sea-back': 'Wave, back', 'sea-middle': 'Wave, middle', 'sea-front': 'Wave, front',
-    rope: 'Rope and main button', 'rope-dark': 'Button filling up', 'rope-ink': 'Text on rope'
+    rope: 'Rope and main button', 'rope-dark': 'Button filling up', 'rope-ink': 'Text on rope',
+    'chip-top': 'Option, top', 'chip-bottom': 'Option, bottom', 'chip-edge': 'Option, edge', 'chip-ink': 'Text on option'
 };
-const TYPE = [['Timer', 50, 300], ['Heading', 28, 400], ['Button', 17, 500], ['Text', 17, 400], ['Link', 16, 400]];
+const TYPE = [['Timer', 50, 300], ['Heading', 28, 400], ['Button', 17, 500], ['Text', 17, 400], ['Link', 16, 500]];
 const RADII = { button: 999 };
 const DIALS = [[5, false], [25, false], [90, false], [24.98, true], [7.2, true]];
 const MASTS = [0, 1, 2, 3, 4, 5];
