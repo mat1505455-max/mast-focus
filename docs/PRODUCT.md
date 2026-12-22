@@ -1,0 +1,48 @@
+# Mast Focus: product and architecture
+
+## The idea
+
+Willpower is weakest at the moment you need it. So decide earlier, while your head is clear, and make changing your
+mind slow. The tactic comes from Odysseus, who had himself tied to the mast before the Sirens sang.
+
+The story explains the name. It is not the product's language: on screen there is a mast, a rope and plain English.
+Odysseus appears in the launch video, the post and one paragraph of the README.
+
+## Decisions
+
+| Question | Decision | Why |
+|---|---|---|
+| Which device? | Phones only. A computer shows a QR code | The phone is the real problem, and one product is easier to make good |
+| What do you have to fill in? | Only the time, on a dial from 5 to 120 minutes in steps of 5 | Every extra question is another chance to hesitate |
+| What does the screen show while you are tied? | The dial you just turned, now counting down, and a quiet way out | You see the time you chose being used up. Nothing new to learn |
+| Where are the instructions? | There are none | People try things. Small print looks cheap and nobody reads it |
+| Where is the name? | On the icon, the share card and the computer page. Not on the app's screens | You know which app you opened |
+| Can you leave early? | Always, slowly: wait 60s, then 120s, then 180s. The exit stays open for 60s, then closes again | Long enough for most impulses to pass, never traps anyone. A hard lock can be distressing for people with trauma |
+| Does getting pulled in count as a failure? | No. It is counted, and you came back | No streaks and no shame |
+| Can it block other apps? | No, browsers don't allow it. The phone goes in another room, and an iPhone automation can lead back here | Say what is true |
+| Leaving the page | Ask on return: locked phone, or pulled in? | The browser reports both the same way, so guessing would make the count dishonest |
+| Accounts, server, analytics | None | One link that opens and works, private and free to run |
+| Language | English only | One audience, one voice, less to maintain |
+
+## Look
+
+- One picture: the wooden mast and the rope. The rope is the button's feedback, the dial and the clock.
+- Free and tied are the same layout. Light and warm before, dark blue while you are tied.
+- One main button per screen. Everything else is quiet text.
+- Light type, a lot of space, no badges, no logo in the app, no explanations.
+
+## Architecture
+
+- Plain scripts that share `globalThis.MF`. No bundler: what is in the repository is what is served.
+- `engine.js` is pure: every function takes `now`. A session is stored as timestamps, so sleep, reloads and closed
+  tabs can't stop or stretch it.
+- Text lives in `strings.js`. `npm run check` fails on a missing or unused text, a broken link between files, or a
+  script the offline cache forgot.
+
+## Known limits
+
+- No alert when a session ends while the app is closed. That would need a push server.
+- On an iPhone, Safari and the Home Screen icon keep separate data.
+- Anyone determined can clear the site's data. The rope is for impulses.
+
+The project grew out of Focus Anchor, which also had a Chrome extension.

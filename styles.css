@@ -1,0 +1,143 @@
+/* Light by default. The class "night" on <body> (while you are tied) switches every colour to dark. */
+@font-face { font-family: "Heebo"; font-weight: 100 900; font-display: swap; src: url("fonts/heebo-latin.woff2") format("woff2"); }
+
+:root {
+    --bg: #f2ede4; --ink: #33302b; --soft: #655f55; --fill: #e6dfd2; --line: #8f8676;
+    --rope: #dcbc8a; --rope-dark: #c79f63; --rope-ink: #2b1d0e;
+    --sea-back: #b9cdcd; --sea-middle: #9dbcc0; --sea-front: #7fa9b1;
+}
+.night {
+    --bg: #1f2c33; --ink: #e9e3d7; --soft: #b9beb9; --fill: #2d3d45; --line: #7f8f95;
+    --sea-back: #35586b; --sea-middle: #44758b; --sea-front: #5b9bb3;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: light; background: #f2ede4; }
+html:has(body.night) { color-scheme: dark; background: #1f2c33; }
+body {
+    /* The mast is as tall as the window, so its width follows from the drawing (86 x 672) */
+    --mast-width: calc(100dvh * 86 / 672);
+    --mast-left: max(0.25rem, calc(50vw - 15rem));
+    margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+    font: 1.05rem/1.55 "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    transition: background-color 0.9s ease, color 0.9s ease;
+    -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.75rem; font-weight: 400; line-height: 1.28; letter-spacing: -0.01em; text-wrap: balance; }
+h1:focus { outline: none; }
+h2 { font-size: 1.2rem; font-weight: 500; line-height: 1.35; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+
+/* --- Layout --- */
+
+.mast { position: fixed; top: 0; left: var(--mast-left); height: 100dvh; width: var(--mast-width); }
+main { margin-left: calc(var(--mast-left) + var(--mast-width)); max-width: 24rem; }
+main > section {
+    min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-content: center; justify-items: center; text-align: center;
+    padding: calc(1.75rem + env(safe-area-inset-top)) 1.4rem calc(1.25rem + env(safe-area-inset-bottom)) 1.1rem;
+}
+.stack { width: 100%; display: grid; gap: 0.75rem; justify-items: center; }
+
+/* Free and tied are the same picture: heading, dial, one action. Fixed rows keep the dial in place between them. */
+.clock { grid-template-rows: 1fr 4.6rem auto 4rem 1fr; gap: 1.9rem; align-content: stretch !important; }
+.clock h1 { grid-row: 2; align-self: end; max-width: 8em; }
+.clock .dial-spot { grid-row: 3; width: 100%; display: grid; justify-items: center; }
+.clock .action { grid-row: 4; width: 100%; display: grid; justify-items: center; align-items: center; }
+.clock .foot { grid-row: 5; align-self: end; width: 100%; display: flex; justify-content: space-between; }
+
+@media (max-height: 640px) { .clock { gap: 1.1rem; padding-block: 0.9rem !important; } }
+
+/* --- Controls --- */
+
+button {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 56px; width: 100%; padding: 0.7rem 1.5rem;
+    font: inherit; font-weight: 500; line-height: 1.25; text-align: center;
+    color: var(--ink); background: var(--fill); border: 0; border-radius: 999px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.primary { color: var(--rope-ink); background: var(--rope); }
+button { transition: opacity 0.6s ease; }
+button:disabled { cursor: default; opacity: 0.35; }
+.quiet { width: auto; min-height: 44px; padding: 0.4rem 0.25rem; font-size: 1rem; font-weight: 400; color: var(--soft); background: none; border-radius: 6px; text-decoration: none; }
+button:focus-visible, a:focus-visible, .dial:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.dial { width: 100%; max-width: min(280px, 42dvh); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.dial.counting { cursor: default; touch-action: auto; }
+.dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dial-track { stroke: var(--line); opacity: 0.35; }
+.dial-disc { fill: var(--fill); }
+.dial-number { fill: var(--ink); font-size: 50px; font-weight: 300; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.dial-water { transition: transform 0.35s ease-out; }
+.dial-wave { animation: dial-wave 9s linear infinite; }
+.dial-wave.back { fill: var(--sea-back); animation-duration: 13s; }
+.dial-wave.middle { fill: var(--sea-middle); animation-direction: reverse; }
+.dial-wave.front { fill: var(--sea-front); animation-duration: 11s; }
+@keyframes dial-wave { to { transform: translateX(var(--period)); } }
+
+.hold { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hold-bar { min-height: 62px; font-size: 1.12rem; color: var(--rope-ink); background: var(--rope); overflow: hidden; }
+.hold-fill { position: absolute; inset: 0; background: var(--rope-dark); transform: scaleX(0); transform-origin: left; }
+.hold.holding .hold-fill { transform: scaleX(1); transition: transform 5s linear; }
+.hold-label { position: relative; font-variant-numeric: tabular-nums; }
+.hold-circle { width: 190px; height: 190px; padding: 0; background: none; }
+.hold-disc { position: absolute; inset: 14px; border-radius: 50%; background: var(--rope); }
+.hold-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.hold-ring circle { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.hold-ring .track { opacity: 0.15; }
+.hold-ring .bar { stroke-dasharray: 100; stroke-dashoffset: 100; }
+.hold.holding .bar { stroke-dashoffset: 0; transition: stroke-dashoffset 5s linear; }
+.hold-count { position: relative; font-size: 2.3rem; font-weight: 300; color: var(--rope-ink); font-variant-numeric: tabular-nums; pointer-events: none; }
+
+/* --- Other screens --- */
+
+.status { font-variant-numeric: tabular-nums; color: var(--soft); }
+.task-text { font-size: 1.45rem; font-weight: 400; line-height: 1.4; text-wrap: balance; }
+.task-extra { width: 100%; min-height: 56px; display: grid; justify-items: center; }
+.pacer { width: 100%; display: grid; justify-items: center; gap: 0.5rem; }
+.pacer-visual { position: relative; display: grid; place-items: center; width: 150px; height: 150px; }
+.pacer-circle { position: absolute; inset: 0; border-radius: 50%; background: var(--rope); }
+.pacer-count { position: relative; font-size: 2.8rem; font-weight: 300; color: var(--rope-ink); }
+.pacer-phase { min-height: 1.5em; font-weight: 500; }
+.pacer-note { min-height: 1.5em; color: var(--soft); }
+.pacer-bar { width: 100%; height: 4px; margin-bottom: 0.75rem; border-radius: 2px; background: var(--fill); overflow: hidden; }
+.pacer-bar-fill { display: block; height: 100%; background: var(--rope-dark); transform-origin: left; transform: scaleX(0); }
+
+.log { align-content: start !important; justify-items: stretch !important; text-align: start !important; }
+.log ol { list-style: none; margin: 0; padding: 0; }
+.log li { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.8rem 0; border-top: 1px solid var(--fill); }
+.log li span { grid-column: 1; color: var(--soft); font-size: 0.95rem; }
+.log li b { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 400; }
+.log li strong { font-weight: 400; }
+.log nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.log .quiet { display: inline-flex; align-items: center; }
+
+/* --- On a computer: the app is for the phone, so show the way there --- */
+
+.desktop { display: none; }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+    main { display: none; }
+    body { --mast-left: calc(50vw - 25rem); }
+    .desktop {
+        min-height: 100dvh; margin-left: calc(50vw - 25rem + var(--mast-width) + 5rem);
+        display: grid; align-content: center; justify-items: start; gap: 0.6rem;
+    }
+    .desktop h1 { font-size: 3.6rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
+    .desktop p { font-size: 1.35rem; color: var(--soft); }
+    .desktop img { width: 11rem; height: 11rem; margin: 2.2rem 0 0.6rem; }
+}
+
+/* --- Text pages --- */
+
+.page { max-width: 38rem; min-height: 0; margin: 0 auto; padding: 2rem 1.4rem 4rem; display: grid !important; gap: 1.1rem; }
+.page h1 { font-size: 2rem; }
+.page h2 { margin-top: 1.2rem; }
+.page ol, .page ul { margin: 0; padding-inline-start: 1.3rem; display: grid; gap: 0.6rem; }
+.page code { overflow-wrap: anywhere; font-size: 0.95em; background: var(--fill); padding: 0.15em 0.4em; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+    body, .dial-water { transition: none; }
+    .dial-wave { animation: none; }
+    .hold.holding .bar, .hold.holding .hold-fill { transition-timing-function: steps(5); }
+}
