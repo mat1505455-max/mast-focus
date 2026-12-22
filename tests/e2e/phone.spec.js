@@ -26,7 +26,7 @@ test('coming back after a while asks what happened, and only a pull is logged', 
     await page.click('#away-pulled');
     await expect(visible(page, 'tied')).toBeVisible();
     await page.clock.fastForward(25 * 60 * 1000);
-    await expect(page.locator('#end-body')).toHaveText('25 minutes. Voyage number 1. You got pulled 1 time and came back.');
+    await expect(page.locator('#end-body')).toHaveText('25 minutes, 25 coins. Voyage number 1. You got pulled 1 time and came back.');
 });
 
 test('coming back after the end shows the result, not the question', async ({ page }) => {

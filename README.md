@@ -16,7 +16,7 @@ A focus timer for your phone that you can't cancel on impulse. Choose how long, 
 
 You can always get out, just not on impulse: ask, wait 60 seconds, then decide. Ask again and the wait grows to 120 and then 180 seconds.
 
-Every session you finish becomes a ship on your sea, and longer sessions make bigger ships.
+Every session you finish becomes a ship on your sea, and longer sessions make bigger ships. A finished minute is also a coin, and coins buy new ships to sail, from an Arab dhow to a clipper. Coins are never lost and can't be bought.
 
 A website can't lock the other apps on your phone. That is why the phone goes in another room. On an iPhone, the Shortcuts app can also open Mast Focus whenever you open an app that pulls you in.
 

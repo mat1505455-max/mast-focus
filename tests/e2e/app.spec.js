@@ -49,7 +49,7 @@ test('a full session: choose, tie, survive a reload, finish, share, and see the 
 
     await page.clock.fastForward(25 * 60 * 1000);
     await expect(page.locator('#end-title')).toHaveText('You made it through!');
-    await expect(page.locator('#end-body')).toHaveText('50 minutes. Voyage number 1.');
+    await expect(page.locator('#end-body')).toHaveText('50 minutes, 50 coins. Voyage number 1.');
     await expect(page.locator('.mast-turn.on')).toHaveCount(0);
 
     // Force the download path, which every browser has
@@ -121,7 +121,38 @@ test('voyages: an empty sea, and a full one', async ({ page }) => {
     await page.click('[data-go="voyages"]');
     await expect(page.locator('#voyages-number')).toHaveText('30');
     await expect(page.locator('#sea .ship')).toHaveCount(18);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+});
+
+test('ships: earn coins, buy one, and sail it', async ({ page }) => {
+    const errors = await openApp(page);
+    await page.evaluate(() => localStorage.setItem('mast_focus_log', JSON.stringify([1, 2].map((i) =>
+        ({ id: String(i), status: 'finished', minutes: 60, startedAt: 0, endedAt: 1, pulls: [] })))));
+    await page.click('[data-go="voyages"]');
+    await page.click('[data-go="ships"]');
+    const action = page.locator('#ships-action');
+    await expect(page.locator('#ships-coins')).toHaveText('120 coins');
+    await expect(page.locator('#ships-title')).toHaveText('Fishing boat');
+    await expect(action).toBeDisabled();
+
+    await page.click('[aria-label="Clipper"]');
+    await expect(action).toHaveText('1680 coins to go');
+    await expect(action).toBeDisabled();
+    await page.click('[aria-label="Arab dhow"]');
+    await expect(action).toHaveText('Buy for 100 coins');
+    await action.click();
+    await expect(action).toHaveText('Your ship');
+    await expect(page.locator('#ships-coins')).toHaveText('20 coins');
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+
+    await page.reload();
+    await tieUp(page);
+    await page.clock.fastForward(25 * 60 * 1000);
+    await expect(page.locator('#end-title')).toHaveText('You made it through!');
+    const log = await page.evaluate(() => JSON.parse(localStorage.getItem('mast_focus_log')));
+    expect(log.map((v) => v.ship)).toEqual([undefined, undefined, 'dhow']);
     expect(errors).toEqual([]);
 });
 
@@ -133,7 +164,7 @@ test('the iPhone link counts a pull during a session, and otherwise opens the di
     await expect(visible(page, 'tied')).toBeVisible();
     expect(new URL(page.url()).search).toBe('');
     await page.clock.fastForward(25 * 60 * 1000);
-    await expect(page.locator('#end-body')).toHaveText('25 minutes. Voyage number 1. You got pulled 1 time and came back.');
+    await expect(page.locator('#end-body')).toHaveText('25 minutes, 25 coins. Voyage number 1. You got pulled 1 time and came back.');
 });
 
 test('nothing overflows sideways, on any page', async ({ page }) => {

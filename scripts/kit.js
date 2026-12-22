@@ -1,5 +1,5 @@
 // Writes the raw material of the Figma design kit from the code: node scripts/kit.js
-//   design/dial-*.svg, design/mast-*.svg, design/voyages-7.svg   the artwork, with values written out so Figma can edit it
+//   design/dial-*.svg, design/mast-*.svg, design/ship-*.svg, design/voyages-7.svg   the artwork, with values written out so Figma can edit it
 //   design/tokens.json                     colours, type and corners in the Design Tokens format
 const fs = require('fs');
 const path = require('path');
@@ -89,11 +89,12 @@ function buildKit({ ROLES, DIALS, MASTS }) {
 
     const file = (width, height, content) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">${content}</svg>`.replace(/>\s+</g, '><');
     const sea = document.createElement('div');
-    sea.innerHTML = MF.voyages.sea([25, 50, 90, 15, 120, 25, 45]);
+    sea.innerHTML = MF.voyages.sea(['fishing', 'fishing', 'dhow', 'longship', 'trireme', 'junk', 'clipper'].map((ship, i) => ({ ship, minutes: [50, 90, 90, 60, 120, 50, 45][i] })));
     document.body.append(sea);
     return {
         day, night,
         files: {
+            ...Object.fromEntries(MF.ships.SHIPS.map(({ id, art }) => [`ship-${id}`, file(104, 80, `<g transform="translate(52 68)">${art}</g>`)])),
             'voyages-7': file(280, 380, flatten(sea.querySelector('svg'))),
             ...Object.fromEntries(DIALS.map(([minutes, isNight]) => [`dial-${isNight ? 'tied' : 'free'}-${MF.engine.formatClock(minutes * 60000).replace(':', '')}`, file(240, 240, dial(minutes, isNight))])),
             ...Object.fromEntries(MASTS.map((turns) => [`mast-${turns}`, file(108, 844, mast(turns, 844))]))
@@ -105,7 +106,7 @@ function buildKit({ ROLES, DIALS, MASTS }) {
     const browser = await chromium.launch();
     const page = await browser.newPage();
     await page.setContent('<body></body>');
-    for (const file of ['engine', 'strings', 'hold', 'mast', 'dial', 'voyages']) await page.addScriptTag({ path: path.join(ROOT, `js/${file}.js`) });
+    for (const file of ['engine', 'strings', 'hold', 'mast', 'dial', 'ships', 'voyages']) await page.addScriptTag({ path: path.join(ROOT, `js/${file}.js`) });
     await page.addStyleTag({ path: path.join(ROOT, 'styles.css') });
     const { day, night, files } = await page.evaluate(buildKit, { ROLES, DIALS, MASTS });
     await browser.close();

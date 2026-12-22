@@ -31,7 +31,7 @@
         awayPulled: 'I got pulled in',
 
         finishedTitle: 'You made it through!',
-        finishedBody: ({ minutes, number, pulls }) => `${count(minutes, 'minute', 'minutes')}. Voyage number ${number}.` +
+        finishedBody: ({ minutes, number, pulls }) => `${count(minutes, 'minute', 'minutes')}, ${count(minutes, 'coin', 'coins')}. Voyage number ${number}.` +
             (pulls === 0 ? '' : ` You got pulled ${count(pulls, 'time', 'times')} and came back.`),
         releasedTitle: 'Untied early.',
         releasedBody: ({ minutes }) => (minutes < 1
@@ -48,12 +48,21 @@
         cardPulls: ({ n }) => (n === 0 ? 'And I made it through.' : `Pulled ${count(n, 'time', 'times')}. Made it through.`),
 
         voyagesLink: 'Voyages',
+        shipsLink: 'Ships',
+        shipName: ({ id }) => ({
+            fishing: 'Fishing boat', dhow: 'Arab dhow', longship: 'Viking longship', trireme: 'Greek trireme', junk: 'Chinese junk', clipper: 'Clipper'
+        })[id],
+        shipCoins: ({ n }) => count(n, 'coin', 'coins'),
+        shipSailing: 'Your ship',
+        shipSail: 'Sail this ship',
+        shipBuy: 'Buy for {price}',
+        shipShort: '{n} to go',
         voyagesTitle: ({ n }) => (n === 0 ? 'No voyages yet' : n === 1 ? 'voyage' : 'voyages'),
         voyagesTime: ({ minutes }) => (minutes === 0 ? 'Your first ship is waiting.' : `${[
             minutes >= 60 && `${Math.floor(minutes / 60)} h`, minutes % 60 && `${minutes % 60} min`
         ].filter(Boolean).join(' ')} at sea`),
 
-        linkIphone: 'iPhone setup',
+        linkIphone: 'iPhone',
         linkPrivacy: 'Privacy',
 
         back: 'Back'

@@ -15,11 +15,12 @@
         return Number.isFinite(n) && n > 0 ? Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, n)) : 25;
     }
 
-    function createSession({ minutes = 25, now }) {
+    function createSession({ minutes = 25, ship, now }) {
         const planned = clampMinutes(minutes);
         return {
             id: String(now),
             minutes: planned,
+            ship,
             startedAt: now,
             endsAt: now + planned * MINUTE,
             status: 'tied', // 'tied' | 'finished' | 'released'
@@ -75,8 +76,8 @@
 
     // Finished sessions only. One that ended early is not held against anybody.
     function voyages(log) {
-        const lengths = log.filter((v) => v.status === 'finished').map((v) => v.minutes);
-        return { count: lengths.length, minutes: lengths.reduce((sum, n) => sum + n, 0), lengths };
+        const finished = log.filter((v) => v.status === 'finished').map(({ minutes, ship }) => ({ minutes, ship }));
+        return { count: finished.length, minutes: finished.reduce((sum, v) => sum + v.minutes, 0), finished };
     }
 
     // Minutes and seconds, also above an hour: 90:00

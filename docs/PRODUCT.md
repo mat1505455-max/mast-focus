@@ -19,7 +19,9 @@ Odysseus appears in the launch video, the post and one paragraph of the README.
 | Where is the name? | On the icon, the share card and the computer page. Not on the app's screens | You know which app you opened |
 | Can you leave early? | Always, slowly: wait 60s, then 120s, then 180s. The exit stays open for 60s, then closes again | Long enough for most impulses to pass, never traps anyone. A hard lock can be distressing for people with trauma |
 | What is left after a session? | A voyage: one more ship on your sea, bigger for a longer session. No list, dates or graphs | It rewards finishing and makes you want one more. A log is homework |
-| Do sessions that ended early show? | No | Forest shows a dead tree. Here nothing is held against you |
+| Coins? | A finished minute is a coin. Six ships, from free to 1800 coins. No penalties and no real money | A reason to come back tomorrow. The balance is worked out from the log, so it can't drift |
+| Is it new? | No, and we don't say it is. It is a tool its maker wanted | The test is whether they open it every day |
+| Do sessions that ended early show? | No | Nothing is held against you |
 | Breathing and grounding steps? | Removed | They belonged to Focus Anchor. One tactic, done well, is the product |
 | Does getting pulled in count as a failure? | No. It is counted, and you came back | No streaks and no shame |
 | Can it block other apps? | No, browsers don't allow it. The phone goes in another room, and an iPhone automation can lead back here | Say what is true |
@@ -44,6 +46,11 @@ Odysseus appears in the launch video, the post and one paragraph of the README.
   the counter's name, only from the real site, and not when the browser asks not to be tracked. `npm run stats` reads it.
 - Text lives in `strings.js`. `npm run check` fails on a missing or unused text, a broken link between files, or a
   script the offline cache forgot.
+
+## Later, only if a week of real use shows it helps
+
+An iPhone app that closes everything except calls, messages and other essentials while you are tied, with rooms: up to
+eight people behind a private link, nicknames only, no chat. A shared voyage counts only if everyone makes it.
 
 ## Known limits
 

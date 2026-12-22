@@ -1,10 +1,11 @@
 // The web app. The rules live in engine.js and the words in strings.js; this file connects them to the page.
 (function () {
-    const { engine: E, mast: Mast, hold: Hold, voyages: Voyages, count: { count, countVisit }, t } = window.MF;
+    const { engine: E, mast: Mast, hold: Hold, voyages: Voyages, ships: Ships, count: { count, countVisit }, t } = window.MF;
 
     const KEYS = {
         session: 'mast_focus_session',
         log: 'mast_focus_log',
+        fleet: 'mast_focus_fleet',
         hiddenAt: 'mast_focus_hidden_at'
     };
     const MAX_LOG = 2000;
@@ -37,11 +38,15 @@
     let ended = null;       // the session shown on the end screen
     let screen = 'home';
     let turns = 0;          // rope wrapped so far while the button is held
+    let shown = Ships.FIRST; // the ship being looked at
     let holdControl = null;
 
     const mast = Mast.create();
     document.body.append(mast);
     const dial = window.MF.dial.mount($('dial'));
+
+    const voyages = () => E.voyages(store.get(KEYS.log, []));
+    const fleet = () => store.get(KEYS.fleet, null) || Ships.newFleet();
 
     // --- Screens ---
 
@@ -60,18 +65,19 @@
             });
         },
         voyages() {
-            const { count: n, minutes, lengths } = E.voyages(store.get(KEYS.log, []));
+            const { count: n, minutes, finished } = voyages();
             $('voyages-number').textContent = n || '';
             $('voyages-title').textContent = t('voyagesTitle', { n });
             $('voyages-time').textContent = t('voyagesTime', { minutes });
-            $('sea').innerHTML = Voyages.sea(lengths);
+            $('sea').innerHTML = Voyages.sea(finished);
         },
+        ships() { shown = fleet().sailing; drawShips(); },
         tied() { $('timer').append(dial.el); }, // the same dial, in the same place, now running out
         end() {
             const finished = ended.status === 'finished';
             $('end-title').textContent = t(finished ? 'finishedTitle' : 'releasedTitle');
-            $('end-body').textContent = t(finished ? 'finishedBody' : 'releasedBody', { minutes: E.minutesTied(ended), pulls: ended.pulls.length, number: E.voyages(store.get(KEYS.log, [])).count });
-            $('arrival').innerHTML = finished ? Voyages.arrival(ended.minutes) : '';
+            $('end-body').textContent = t(finished ? 'finishedBody' : 'releasedBody', { minutes: E.minutesTied(ended), pulls: ended.pulls.length, number: voyages().count });
+            $('arrival').innerHTML = finished ? Voyages.arrival(ended) : '';
             $('arrival').hidden = !finished;
             $('share').hidden = !finished;
             $('share-status').textContent = '';
@@ -104,7 +110,7 @@
     }
 
     function tie() {
-        saveSession(E.createSession({ minutes: dial.minutes, now: Date.now() }));
+        saveSession(E.createSession({ minutes: dial.minutes, ship: fleet().sailing, now: Date.now() }));
         store.remove(KEYS.hiddenAt);
         show('tied');
         count(`tied-${session.minutes}`);
@@ -152,6 +158,37 @@
         drawMast();
     }
 
+    // --- The ships ---
+
+    function drawShips() {
+        const { owned, sailing } = fleet();
+        const coins = Ships.coins(voyages().minutes, owned);
+        const { price } = Ships.get(shown);
+        const missing = price - coins;
+        $('ships-title').textContent = t('shipName', { id: shown });
+        $('ships-coins').textContent = t('shipCoins', { n: coins });
+        $('ships-picture').innerHTML = Voyages.arrival({ ship: shown });
+        $('ships-list').replaceChildren(...Ships.SHIPS.map(({ id }) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `ship-choice${owned.includes(id) ? '' : ' locked'}`;
+            button.innerHTML = Voyages.thumbnail(id);
+            button.setAttribute('aria-label', t('shipName', { id }));
+            button.setAttribute('aria-pressed', id === shown);
+            button.addEventListener('click', () => {
+                shown = id;
+                drawShips();
+                $('ships-list').querySelector('[aria-pressed="true"]').focus();
+            });
+            return button;
+        }));
+        const action = $('ships-action');
+        action.disabled = shown === sailing || (!owned.includes(shown) && missing > 0);
+        if (shown === sailing) action.textContent = t('shipSailing');
+        else if (owned.includes(shown)) action.textContent = t('shipSail');
+        else action.textContent = missing > 0 ? t('shipShort', { n: t('shipCoins', { n: missing }) }) : t('shipBuy', { price: t('shipCoins', { n: price }) });
+    }
+
     // --- Leaving and coming back (phones only: on a computer, switching tabs is what working looks like) ---
 
     function onVisibility() {
@@ -174,6 +211,14 @@
 
     document.querySelectorAll('[data-go]').forEach((el) =>
         el.addEventListener('click', () => show(el.dataset.go)));
+
+    $('ships-action').addEventListener('click', () => {
+        const before = fleet();
+        const next = before.owned.includes(shown) ? Ships.sail(before, shown) : Ships.buy(before, shown, voyages().minutes);
+        if (!before.owned.includes(shown) && next !== before) { Hold.unlockAudio(); Hold.playTone(660, 0.3); Hold.buzz(60); }
+        store.set(KEYS.fleet, next);
+        drawShips();
+    });
 
     $('untie').addEventListener('click', () => { saveSession(E.requestRelease(session, Date.now())); show('beg'); });
     $('stay').addEventListener('click', () => { saveSession(E.stayTied(session)); show('tied'); });

@@ -23,8 +23,13 @@ async function phoneScreens(browser) {
     const page = await context.newPage();
     await page.clock.install();
     await page.goto(APP);
-    await page.evaluate((lengths) => localStorage.setItem('mast_focus_log', JSON.stringify(lengths.map((minutes, i) =>
-        ({ id: String(i), status: 'finished', minutes, startedAt: 0, endedAt: 1, pulls: [] })))), [25, 50, 90, 15, 120, 25]);
+    await page.evaluate(() => {
+        const sailed = [['fishing', 50], ['fishing', 90], ['dhow', 90], ['longship', 60], ['trireme', 120], ['junk', 50]];
+        localStorage.setItem('mast_focus_log', JSON.stringify(sailed.map(([ship, minutes], i) =>
+            ({ id: String(i), status: 'finished', minutes, ship, startedAt: 0, endedAt: 1, pulls: [] }))));
+        localStorage.setItem('mast_focus_fleet', JSON.stringify({ owned: ['fishing', 'clipper'], sailing: 'clipper' }));
+    });
+    await page.reload();
     await page.addStyleTag({ content: '* { transition-duration: 0s !important; } :focus-visible { outline: none !important; } .hold.holding .hold-fill { transform: scaleX(var(--held)) !important; }' });
     const screens = [];
     await page.locator('.dial').focus();
@@ -54,7 +59,7 @@ async function phoneScreens(browser) {
     await settle();
     screens.push(await shot(page));
     await page.locator('[data-screen="end"] [data-go="home"]').click();
-    await page.locator('[data-go="voyages"]').click();
+    await page.locator('[data-screen="home"] [data-go="voyages"]').click();
     screens.push(await shot(page));
     await context.close();
     return screens;
