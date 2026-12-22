@@ -73,14 +73,10 @@
 
     const minutesTied = (v) => Math.max(0, Math.round((v.endedAt - v.startedAt) / MINUTE));
 
-    function summarize(log, since) {
-        const recent = log.filter((v) => v.endedAt >= since);
-        return {
-            sessions: recent.length,
-            finished: recent.filter((v) => v.status === 'finished').length,
-            minutes: recent.reduce((sum, v) => sum + minutesTied(v), 0),
-            pulls: recent.reduce((sum, v) => sum + v.pulls.length, 0)
-        };
+    // Finished sessions only. One that ended early is not held against anybody.
+    function voyages(log) {
+        const lengths = log.filter((v) => v.status === 'finished').map((v) => v.minutes);
+        return { count: lengths.length, minutes: lengths.reduce((sum, n) => sum + n, 0), lengths };
     }
 
     // Minutes and seconds, also above an hour: 90:00
@@ -93,7 +89,7 @@
     MF.engine = {
         MINUTE, MIN_MINUTES, MAX_MINUTES, RELEASE_WAITS, RELEASE_WINDOW,
         clampMinutes, createSession, isTied, remainingMs, progress, settle, addPull, releaseWait,
-        releaseState, requestRelease, stayTied, release, minutesTied, summarize,
+        releaseState, requestRelease, stayTied, release, minutesTied, voyages,
         formatClock
     };
 })(globalThis);

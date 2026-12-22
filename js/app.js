@@ -1,16 +1,14 @@
 // The web app. The rules live in engine.js and the words in strings.js; this file connects them to the page.
 (function () {
-    const { engine: E, mast: Mast, hold: Hold, t } = window.MF;
+    const { engine: E, mast: Mast, hold: Hold, voyages: Voyages, count: { count, countVisit }, t } = window.MF;
 
     const KEYS = {
         session: 'mast_focus_session',
         log: 'mast_focus_log',
         hiddenAt: 'mast_focus_hidden_at'
     };
-    const MAX_LOG = 500;
-    const LOG_ROWS = 8;
+    const MAX_LOG = 2000;
     const AWAY_ASK_AFTER = 20 * 1000;
-    const WEEK = 7 * 24 * 60 * E.MINUTE;
 
     // localStorage throws in some private modes. The app then works until the tab is closed.
     const memory = {};
@@ -40,7 +38,6 @@
     let screen = 'home';
     let turns = 0;          // rope wrapped so far while the button is held
     let holdControl = null;
-    let taskControl = null;
 
     const mast = Mast.create();
     document.body.append(mast);
@@ -62,28 +59,27 @@
                 onDone: tie
             });
         },
-        log: renderLog,
+        voyages() {
+            const { count: n, minutes, lengths } = E.voyages(store.get(KEYS.log, []));
+            $('voyages-number').textContent = n || '';
+            $('voyages-title').textContent = t('voyagesTitle', { n });
+            $('voyages-time').textContent = t('voyagesTime', { minutes });
+            $('sea').innerHTML = Voyages.sea(lengths);
+        },
         tied() { $('timer').append(dial.el); }, // the same dial, in the same place, now running out
         end() {
             const finished = ended.status === 'finished';
             $('end-title').textContent = t(finished ? 'finishedTitle' : 'releasedTitle');
-            $('end-body').textContent = t(finished ? 'finishedBody' : 'releasedBody', { minutes: E.minutesTied(ended), pulls: ended.pulls.length });
+            $('end-body').textContent = t(finished ? 'finishedBody' : 'releasedBody', { minutes: E.minutesTied(ended), pulls: ended.pulls.length, number: E.voyages(store.get(KEYS.log, [])).count });
+            $('arrival').innerHTML = finished ? Voyages.arrival(ended.minutes) : '';
+            $('arrival').hidden = !finished;
             $('share').hidden = !finished;
             $('share-status').textContent = '';
-        },
-        anchor() {
-            $('anchor-title').textContent = t('anchorTitle');
-            holdControl = Hold.mountHold($('anchor-hold'), {
-                onDone: () => show('task')
-            });
-        },
-        task: nextTask,
-        done() { $('done-title').textContent = t('doneTitle'); }
+        }
     };
 
     function show(name, { focus = true } = {}) {
         if (holdControl) { holdControl.destroy(); holdControl = null; }
-        if (taskControl) { taskControl.destroy(); taskControl = null; }
         turns = 0;
         screen = name;
         document.body.classList.toggle('night', NIGHT.includes(name) || !!session);
@@ -100,16 +96,6 @@
         }
     }
 
-    const goBack = () => show(session ? 'tied' : 'home');
-
-    function nextTask() {
-        if (taskControl) taskControl.destroy();
-        taskControl = Hold.mountTask({
-            textEl: $('task-text'), extraEl: $('task-extra'),
-            onDone: () => show('done')
-        });
-    }
-
     // --- The session ---
 
     function saveSession(next) {
@@ -121,11 +107,15 @@
         saveSession(E.createSession({ minutes: dial.minutes, now: Date.now() }));
         store.remove(KEYS.hiddenAt);
         show('tied');
+        count(`tied-${session.minutes}`);
     }
 
     function finish(done) {
         const log = store.get(KEYS.log, []);
-        if (!log.some((v) => v.id === done.id)) store.set(KEYS.log, [...log, done].slice(-MAX_LOG));
+        if (!log.some((v) => v.id === done.id)) { // another tab may have been first
+            store.set(KEYS.log, [...log, done].slice(-MAX_LOG));
+            count(done.status === 'finished' ? `finished-${done.minutes}` : 'untied');
+        }
         session = null;
         ended = done;
         store.remove(KEYS.session);
@@ -162,24 +152,6 @@
         drawMast();
     }
 
-    // --- The log ---
-
-    function renderLog() {
-        const log = store.get(KEYS.log, []);
-        $('log-week').textContent = t('logWeek', E.summarize(log, Date.now() - WEEK));
-        $('log-list').replaceChildren(...log.slice(-LOG_ROWS).reverse().map((v) => {
-            const row = document.createElement('li');
-            const cell = (tag, text) => row.append(Object.assign(document.createElement(tag), { textContent: text }));
-            cell('strong', new Date(v.startedAt).toLocaleString('en', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }));
-            cell('span', t(v.status === 'finished' ? 'logFinished' : 'logReleased'));
-            cell('b', t('minutes', { n: E.minutesTied(v) }));
-            return row;
-        }));
-        $('log-clear').hidden = !log.length;
-        $('log-clear').textContent = t('logClear');
-        delete $('log-clear').dataset.sure;
-    }
-
     // --- Leaving and coming back (phones only: on a computer, switching tabs is what working looks like) ---
 
     function onVisibility() {
@@ -201,9 +173,7 @@
     // --- Events ---
 
     document.querySelectorAll('[data-go]').forEach((el) =>
-        el.addEventListener('click', () => (el.dataset.go === 'back' ? goBack() : show(el.dataset.go))));
-
-    $('task-other').addEventListener('click', nextTask);
+        el.addEventListener('click', () => show(el.dataset.go)));
 
     $('untie').addEventListener('click', () => { saveSession(E.requestRelease(session, Date.now())); show('beg'); });
     $('stay').addEventListener('click', () => { saveSession(E.stayTied(session)); show('tied'); });
@@ -213,7 +183,7 @@
     });
 
     $('away-locked').addEventListener('click', () => show('tied'));
-    $('away-pulled').addEventListener('click', () => { addPull(); show('anchor'); });
+    $('away-pulled').addEventListener('click', () => { addPull(); show('tied'); });
 
     $('share').addEventListener('click', async () => {
         $('share').disabled = true;
@@ -224,16 +194,6 @@
             $('share-status').textContent = t('shareFailed');
         }
         $('share').disabled = false;
-    });
-
-    $('log-clear').addEventListener('click', () => {
-        if (!$('log-clear').dataset.sure) {
-            $('log-clear').dataset.sure = '1';
-            $('log-clear').textContent = t('logClearSure');
-            return;
-        }
-        store.remove(KEYS.log);
-        renderLog();
     });
 
     document.addEventListener('visibilitychange', onVisibility);
@@ -260,11 +220,10 @@
         history.replaceState(null, '', location.pathname);
         store.remove(KEYS.hiddenAt);
         if (session && E.isTied(session, Date.now())) addPull();
-        show('anchor');
-    } else {
-        show(session ? 'tied' : 'home', { focus: false });
-        if (isPhone) askAboutAbsence();
     }
+    show(session ? 'tied' : 'home', { focus: false });
+    if (isPhone) askAboutAbsence();
+    countVisit();
     setInterval(tick, 250);
 
     if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});

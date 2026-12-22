@@ -26,7 +26,7 @@ test('the dial: drag, tap and keys choose 5 to 120 minutes', async ({ page }) =>
     await expectMinutes(120);
 });
 
-test('a full session: choose, tie, survive a reload, finish, share, and see it in the log', async ({ page }) => {
+test('a full session: choose, tie, survive a reload, finish, share, and see the voyage', async ({ page }) => {
     const errors = await openApp(page);
     await dragDial(page, [25, 50]);
     const before = await page.locator('.dial').boundingBox();
@@ -48,8 +48,8 @@ test('a full session: choose, tie, survive a reload, finish, share, and see it i
     await expect(page.locator('.dial-number')).toHaveText(/^24:5\d$/);
 
     await page.clock.fastForward(25 * 60 * 1000);
-    await expect(page.locator('#end-title')).toHaveText('You stayed tied.');
-    await expect(page.locator('#end-body')).toHaveText('50 minutes, done.');
+    await expect(page.locator('#end-title')).toHaveText('You made it through!');
+    await expect(page.locator('#end-body')).toHaveText('50 minutes. Voyage number 1.');
     await expect(page.locator('.mast-turn.on')).toHaveCount(0);
 
     // Force the download path, which every browser has
@@ -58,15 +58,11 @@ test('a full session: choose, tie, survive a reload, finish, share, and see it i
     expect(download.suggestedFilename()).toBe('mast-focus.png');
 
     await visible(page, 'end').locator('[data-go="home"]').click();
-    await page.click('[data-go="log"]');
-    await expect(page.locator('#log-week')).toHaveText('This week: 1 session, 50 minutes.');
-    await expect(page.locator('#log-list li')).toContainText('Stayed tied');
-    await page.click('#log-clear');
-    await expect(page.locator('#log-list li')).toHaveCount(1);
-    await page.click('#log-clear');
-    await expect(page.locator('#log-list li')).toHaveCount(0);
-    await expect(page.locator('#log-week')).toHaveText('Nothing this week yet.');
-    await visible(page, 'log').locator('[data-go="home"]').click();
+    await page.click('[data-go="voyages"]');
+    await expect(visible(page, 'voyages').locator('h1')).toHaveText('1voyage');
+    await expect(page.locator('#voyages-time')).toHaveText('50 min at sea');
+    await expect(page.locator('#sea .ship')).toHaveCount(1);
+    await visible(page, 'voyages').locator('[data-go="home"]').click();
     await expect(visible(page, 'home')).toBeVisible();
     expect(errors).toEqual([]);
 });
@@ -77,7 +73,7 @@ test('a session that ended while the page was closed still counts', async ({ pag
     await page.goto('about:blank');
     await page.clock.fastForward(3 * 60 * 60 * 1000);
     await page.goto('/');
-    await expect(page.locator('#end-title')).toHaveText('You stayed tied.');
+    await expect(page.locator('#end-title')).toHaveText('You made it through!');
     await expect(page.locator('#end-body')).toContainText('25 minutes');
 });
 
@@ -115,32 +111,29 @@ test('leaving early takes a wait, and the exit closes again', async ({ page }) =
     await expect(page.locator('#share')).toBeHidden();
 });
 
-test('grounding is available without a session', async ({ page }) => {
+test('voyages: an empty sea, and a full one', async ({ page }) => {
     const errors = await openApp(page);
-    await page.click('[data-go="anchor"]');
-    await holdFor(page, page.locator('#anchor-hold .hold'), 5);
-    await expect(page.locator('#task-text')).not.toBeEmpty();
-    for (let i = 0; i < 8; i++) await page.click('#task-other');
-    // A plain task opens its button after 5 seconds; a guided one has to be run to its end
-    while (!await page.locator('.did-it').count()) await page.click('#task-other');
-    await expect(page.locator('.did-it')).toBeDisabled();
-    await page.clock.runFor(5000);
-    await page.click('.did-it');
-    await expect(visible(page, 'done')).toBeVisible();
-    await visible(page, 'done').locator('[data-go="back"]').click();
-    await expect(visible(page, 'home')).toBeVisible();
+    await page.click('[data-go="voyages"]');
+    await expect(page.locator('#voyages-title')).toHaveText('No voyages yet');
+    await page.evaluate(() => localStorage.setItem('mast_focus_log', JSON.stringify(Array.from({ length: 40 }, (_, i) =>
+        ({ id: String(i), status: i % 4 ? 'finished' : 'released', minutes: 5 + i * 3, startedAt: 0, endedAt: 1, pulls: [] })))));
+    await page.reload();
+    await page.click('[data-go="voyages"]');
+    await expect(page.locator('#voyages-number')).toHaveText('30');
+    await expect(page.locator('#sea .ship')).toHaveCount(18);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
 });
 
-test('the iPhone link counts a pull during a session and opens grounding', async ({ page }) => {
-    await openApp(page);
+test('the iPhone link counts a pull during a session, and otherwise opens the dial', async ({ page }) => {
+    await openApp(page, '/?pulled');
+    await expect(visible(page, 'home')).toBeVisible();
     await tieUp(page);
     await page.goto('/?pulled');
-    await expect(visible(page, 'anchor')).toBeVisible();
+    await expect(visible(page, 'tied')).toBeVisible();
     expect(new URL(page.url()).search).toBe('');
-    await visible(page, 'anchor').locator('[data-go="back"]').click();
     await page.clock.fastForward(25 * 60 * 1000);
-    await expect(page.locator('#end-body')).toHaveText('25 minutes, done. You got pulled 1 time and came back.');
+    await expect(page.locator('#end-body')).toHaveText('25 minutes. Voyage number 1. You got pulled 1 time and came back.');
 });
 
 test('nothing overflows sideways, on any page', async ({ page }) => {

@@ -65,11 +65,11 @@ test('pulls: twice within half a minute counts once, none after the end', () => 
     assert.equal(E.addPull(v, v.endsAt), v);
 });
 
-test('summary counts time tied, including sessions that ended early', () => {
-    const a = E.settle(E.addPull(tie(), T0), T0 + min(25));
-    const b = { ...tie(), status: 'released', endedAt: T0 + min(10) };
-    assert.deepEqual(E.summarize([a, b], T0), { sessions: 2, finished: 1, minutes: 35, pulls: 1 });
-    assert.equal(E.summarize([a, b], T0 + min(60)).sessions, 0);
+test('voyages are the finished sessions', () => {
+    const finished = E.settle(tie(), T0 + min(25));
+    const early = { ...tie(), status: 'released', endedAt: T0 + min(10) };
+    assert.deepEqual(E.voyages([finished, early, finished]), { count: 2, minutes: 50, lengths: [25, 25] });
+    assert.equal(E.voyages([]).count, 0);
 });
 
 test('the clock shows minutes and seconds', () => {

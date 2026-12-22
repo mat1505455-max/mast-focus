@@ -18,10 +18,14 @@ Odysseus appears in the launch video, the post and one paragraph of the README.
 | Where are the instructions? | There are none | People try things. Small print looks cheap and nobody reads it |
 | Where is the name? | On the icon, the share card and the computer page. Not on the app's screens | You know which app you opened |
 | Can you leave early? | Always, slowly: wait 60s, then 120s, then 180s. The exit stays open for 60s, then closes again | Long enough for most impulses to pass, never traps anyone. A hard lock can be distressing for people with trauma |
+| What is left after a session? | A voyage: one more ship on your sea, bigger for a longer session. No list, dates or graphs | It rewards finishing and makes you want one more. A log is homework |
+| Do sessions that ended early show? | No | Forest shows a dead tree. Here nothing is held against you |
+| Breathing and grounding steps? | Removed | They belonged to Focus Anchor. One tactic, done well, is the product |
 | Does getting pulled in count as a failure? | No. It is counted, and you came back | No streaks and no shame |
 | Can it block other apps? | No, browsers don't allow it. The phone goes in another room, and an iPhone automation can lead back here | Say what is true |
 | Leaving the page | Ask on return: locked phone, or pulled in? | The browser reports both the same way, so guessing would make the count dishonest |
-| Accounts, server, analytics | None | One link that opens and works, private and free to run |
+| Accounts, ads, tracking | None | One link that opens and works |
+| How do we know if it's used? | Public counters with no data about people: visits, and sessions started, finished and ended early by length | Enough to learn from. Nothing to leak |
 | Language | English only | One audience, one voice, less to maintain |
 
 ## Look
@@ -36,6 +40,8 @@ Odysseus appears in the launch video, the post and one paragraph of the README.
 - Plain scripts that share `globalThis.MF`. No bundler: what is in the repository is what is served.
 - `engine.js` is pure: every function takes `now`. A session is stored as timestamps, so sleep, reloads and closed
   tabs can't stop or stretch it.
+- `count.js` calls [Abacus](https://github.com/JasonLovesDoggo/abacus), a free counter that needs no account. It sends only
+  the counter's name, only from the real site, and not when the browser asks not to be tracked. `npm run stats` reads it.
 - Text lives in `strings.js`. `npm run check` fails on a missing or unused text, a broken link between files, or a
   script the offline cache forgot.
 
@@ -43,6 +49,7 @@ Odysseus appears in the launch video, the post and one paragraph of the README.
 
 - No alert when a session ends while the app is closed. That would need a push server.
 - On an iPhone, Safari and the Home Screen icon keep separate data.
+- The counter is run by one person and anyone can add to it, so the totals are an estimate. If it goes away, the app is unaffected.
 - Anyone determined can clear the site's data. The rope is for impulses.
 
-The project grew out of Focus Anchor, which also had a Chrome extension.
+The project grew out of Focus Anchor, which also had a Chrome extension and grounding exercises.

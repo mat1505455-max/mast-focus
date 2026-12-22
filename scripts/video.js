@@ -10,19 +10,21 @@ const { chromium, devices } = require('@playwright/test');
 const ROOT = path.join(__dirname, '..');
 const APP = 'http://localhost:4173';
 const FPS = 24;
-const SECONDS = 24;
+const SECONDS = 27;
 const PAGES = 4;
 const MINUTES = 45;
 const TIED = 40; // pictures of the clock running, about a minute apart
 const out = path.resolve(process.argv[2] || 'launch/mast-focus.mp4');
 const shot = async (page) => `data:image/png;base64,${(await page.screenshot()).toString('base64')}`;
 
-// One picture per step of the dial, one per turn of the rope, and the clock running out
+// One picture per step of the dial, one per turn of the rope, the clock running out, the ship and the voyages
 async function phoneScreens(browser) {
     const context = await browser.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined, viewport: { width: 390, height: 760 } });
     const page = await context.newPage();
     await page.clock.install();
     await page.goto(APP);
+    await page.evaluate((lengths) => localStorage.setItem('mast_focus_log', JSON.stringify(lengths.map((minutes, i) =>
+        ({ id: String(i), status: 'finished', minutes, startedAt: 0, endedAt: 1, pulls: [] })))), [25, 50, 90, 15, 120, 25]);
     await page.addStyleTag({ content: '* { transition-duration: 0s !important; } :focus-visible { outline: none !important; } .hold.holding .hold-fill { transform: scaleX(var(--held)) !important; }' });
     const screens = [];
     await page.locator('.dial').focus();
@@ -46,6 +48,14 @@ async function phoneScreens(browser) {
         screens.push(await shot(page));
         await page.clock.runFor(61 * 1000);
     }
+    const settle = () => page.evaluate(() => document.getAnimations().forEach((a) => { if (a.animationName === 'sail-in') a.finish(); }));
+    await page.clock.fastForward(MINUTES * 60 * 1000);
+    await page.locator('[data-screen="end"]').waitFor();
+    await settle();
+    screens.push(await shot(page));
+    await page.locator('[data-screen="end"] [data-go="home"]').click();
+    await page.locator('[data-go="voyages"]').click();
+    screens.push(await shot(page));
     await context.close();
     return screens;
 }
@@ -91,24 +101,24 @@ function draw(t) {
 
     // Dark: the title, then from the moment you are tied to the end
     opacity('#night', Math.max(between(6.4, 9.7, 0.4), ease(16.3, 0.4)));
-    opacity('#title', Math.max(between(6.5, 9.6), ease(19.9, 0.4)));
+    opacity('#title', Math.max(between(6.5, 9.6), ease(23.1, 0.4)));
     const ending = t > 15;
     opacity('#a', ending ? 0 : ease(6.8, 0.3));
     opacity('#b', ending ? 0 : ease(7.8, 0.3));
-    opacity('#name', ending ? ease(20.1, 0.4) : 0);
-    opacity('#slogan', ending ? ease(20.6, 0.4) : 0);
-    opacity('#free', ending ? ease(21.2, 0.4) : 0);
+    opacity('#name', ending ? ease(23.3, 0.4) : 0);
+    opacity('#slogan', ending ? ease(23.8, 0.4) : 0);
+    opacity('#free', ending ? ease(24.4, 0.4) : 0);
     window.MF.mast.update($('#title .mast'), ending ? 5 : started([7.1, 7.35, 7.6, 7.85, 8.1]));
 
-    // The phone: pictures 0-8 are the dial, 9-12 the rope, 13 and on the clock
-    const phone = ease(9.5, 0.6) - ease(19.3, 0.6);
+    // The phone: pictures 0-8 are the dial, 9-12 the rope, 13-52 the clock, 53 the ship, 54 the voyages
+    const phone = ease(9.5, 0.6) - ease(22.5, 0.6);
     $('#phone').style.transform = `translateY(${(1 - phone) * 1150}px)`;
-    const step = t < 13 ? Math.round(ease(10.4, 2) * 8) : t < 16.4 ? 8 + started([13.8, 14.4, 15, 15.6]) : 13 + Math.floor(Math.min(1, Math.max(0, (t - 16.9) / 2.2)) * 39);
+    const step = t < 13 ? Math.round(ease(10.4, 2) * 8) : t < 16.4 ? 8 + started([13.8, 14.4, 15, 15.6]) : t > 21 ? 54 : t > 19.4 ? 53 : 13 + Math.floor(Math.min(1, Math.max(0, (t - 16.9) / 2.2)) * 39);
     document.querySelectorAll('#phone img').forEach((img, i) => { img.style.visibility = i === step ? 'visible' : 'hidden'; });
 
     $('#phone').style.borderColor = t > 16.3 ? '#4d5f68' : '#2b2621';
 
-    const CAPTIONS = [[9.8, 12.9, 'Choose how long.'], [13, 16.2, 'Hold to tie yourself up.'], [16.5, 19.5, 'Put the phone in another room.']];
+    const CAPTIONS = [[9.8, 12.9, 'Choose how long.'], [13, 16.2, 'Hold to tie yourself up.'], [16.5, 19.3, 'Put the phone in another room.'], [19.4, 22.7, 'Every finish is a voyage.']];
     const caption = CAPTIONS.find(([from, to]) => t >= from && t < to);
     $('#caption').textContent = caption ? caption[2] : '';
     $('#caption').style.color = t > 16.3 ? '#e9e3d7' : '#2b1d0e';

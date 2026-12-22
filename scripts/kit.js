@@ -1,5 +1,5 @@
 // Writes the raw material of the Figma design kit from the code: node scripts/kit.js
-//   design/dial-*.svg, design/mast-*.svg   the artwork, with values written out so Figma can edit it
+//   design/dial-*.svg, design/mast-*.svg, design/voyages-7.svg   the artwork, with values written out so Figma can edit it
 //   design/tokens.json                     colours, type and corners in the Design Tokens format
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +11,7 @@ const ROLES = {
     'sea-back': 'Wave, back', 'sea-middle': 'Wave, middle', 'sea-front': 'Wave, front',
     rope: 'Rope and main button', 'rope-dark': 'Button filling up', 'rope-ink': 'Text on rope'
 };
-const TYPE = [['Timer', 50, 300], ['Heading', 28, 400], ['Task', 23, 400], ['Button', 17, 500], ['Text', 17, 400], ['Link', 16, 400]];
+const TYPE = [['Timer', 50, 300], ['Heading', 28, 400], ['Button', 17, 500], ['Text', 17, 400], ['Link', 16, 400]];
 const RADII = { button: 999 };
 const DIALS = [[5, false], [25, false], [90, false], [24.98, true], [7.2, true]];
 const MASTS = [0, 1, 2, 3, 4, 5];
@@ -88,9 +88,13 @@ function buildKit({ ROLES, DIALS, MASTS }) {
     }
 
     const file = (width, height, content) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">${content}</svg>`.replace(/>\s+</g, '><');
+    const sea = document.createElement('div');
+    sea.innerHTML = MF.voyages.sea([25, 50, 90, 15, 120, 25, 45]);
+    document.body.append(sea);
     return {
         day, night,
         files: {
+            'voyages-7': file(280, 380, flatten(sea.querySelector('svg'))),
             ...Object.fromEntries(DIALS.map(([minutes, isNight]) => [`dial-${isNight ? 'tied' : 'free'}-${MF.engine.formatClock(minutes * 60000).replace(':', '')}`, file(240, 240, dial(minutes, isNight))])),
             ...Object.fromEntries(MASTS.map((turns) => [`mast-${turns}`, file(108, 844, mast(turns, 844))]))
         }
@@ -101,7 +105,7 @@ function buildKit({ ROLES, DIALS, MASTS }) {
     const browser = await chromium.launch();
     const page = await browser.newPage();
     await page.setContent('<body></body>');
-    for (const file of ['engine', 'strings', 'hold', 'mast', 'dial']) await page.addScriptTag({ path: path.join(ROOT, `js/${file}.js`) });
+    for (const file of ['engine', 'strings', 'hold', 'mast', 'dial', 'voyages']) await page.addScriptTag({ path: path.join(ROOT, `js/${file}.js`) });
     await page.addStyleTag({ path: path.join(ROOT, 'styles.css') });
     const { day, night, files } = await page.evaluate(buildKit, { ROLES, DIALS, MASTS });
     await browser.close();

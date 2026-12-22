@@ -8,10 +8,8 @@
     const STRINGS = {
         minutes: ({ n }) => count(n, 'minute', 'minutes'),
         holdLabel: 'Press and hold for {n} seconds',
-        hold: 'Hold',
         holdCount: 'Keep holding · {n}',
 
-        needMoment: 'I need a moment',
         desktop: 'Made for your phone. Scan to open.',
         slogan: 'Not willpower. Tactics.',
         homeTitle: 'Tie me to the mast for',
@@ -32,8 +30,8 @@
         awayLocked: 'The phone was locked',
         awayPulled: 'I got pulled in',
 
-        finishedTitle: 'You stayed tied.',
-        finishedBody: ({ minutes, pulls }) => `${count(minutes, 'minute', 'minutes')}, done.` +
+        finishedTitle: 'You made it through!',
+        finishedBody: ({ minutes, number, pulls }) => `${count(minutes, 'minute', 'minutes')}. Voyage number ${number}.` +
             (pulls === 0 ? '' : ` You got pulled ${count(pulls, 'time', 'times')} and came back.`),
         releasedTitle: 'Untied early.',
         releasedBody: ({ minutes }) => (minutes < 1
@@ -47,31 +45,18 @@
 
         cardTop: 'I tied myself to the mast for',
         cardUnit: ({ n }) => (n === 1 ? 'minute' : 'minutes'),
-        cardPulls: ({ n }) => (n === 0 ? 'And I stayed tied.' : `Pulled ${count(n, 'time', 'times')}. Stayed tied.`),
+        cardPulls: ({ n }) => (n === 0 ? 'And I made it through.' : `Pulled ${count(n, 'time', 'times')}. Made it through.`),
 
-        logTitle: 'Log',
-        logWeek: ({ sessions, minutes }) => (sessions === 0 ? 'Nothing this week yet.' : `This week: ${count(sessions, 'session', 'sessions')}, ${count(minutes, 'minute', 'minutes')}.`),
-        logFinished: 'Stayed tied',
-        logReleased: 'Untied early',
-        logClear: 'Erase the log',
-        logClearSure: 'Tap again to erase everything',
+        voyagesLink: 'Voyages',
+        voyagesTitle: ({ n }) => (n === 0 ? 'No voyages yet' : n === 1 ? 'voyage' : 'voyages'),
+        voyagesTime: ({ minutes }) => (minutes === 0 ? 'Your first ship is waiting.' : `${[
+            minutes >= 60 && `${Math.floor(minutes / 60)} h`, minutes % 60 && `${minutes % 60} min`
+        ].filter(Boolean).join(' ')} at sea`),
 
         linkIphone: 'iPhone setup',
         linkPrivacy: 'Privacy',
 
-        anchorTitle: 'One slow breath.',
-        taskDid: 'I did it',
-        taskOther: 'Give me another',
-        doneTitle: ['Nicely done.', 'Well done. The feed can wait.', 'Good. You can go back now.'],
-        back: 'Back',
-
-        pacerReady: 'Ready when you are',
-        pacerStart: 'Start',
-        pacerLeft: 'Time left',
-        pacerOptional: '{label} (optional)',
-        pacerHoldNote: 'Hold gently, or just keep breathing.',
-        pacerRound: 'Round {a} of {b}',
-        pacerDone: 'Done. Well done.'
+        back: 'Back'
     };
 
     // t('homeTitle') -> text. For a list, vars.i picks an entry (the last one repeats), otherwise it's random.
@@ -86,10 +71,9 @@
         return value.replace(/\{(\w+)\}/g, (all, name) => (name in vars ? vars[name] : all));
     }
 
-    // Fills every element that has data-t="key" (text) or data-t-placeholder="key"
+    // Fills every element that has data-t="key" (text)
     function applyStrings(rootEl) {
         rootEl.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
-        rootEl.querySelectorAll('[data-t-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.tPlaceholder); });
     }
 
     MF.SITE = 'https://mat1505455-max.github.io/mast-focus/';

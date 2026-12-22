@@ -9,9 +9,7 @@ const read = (file) => fs.readFileSync(at(file), 'utf8');
 const problems = [];
 
 require(at('js/strings.js'));
-require(at('js/tasks.js'));
-const { STRINGS, SITE, tasks } = globalThis.MF;
-tasks.TASKS.forEach((task, i) => { if (!task.text) problems.push(`task ${i} has no text`); });
+const { STRINGS, SITE } = globalThis.MF;
 
 const pages = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html'));
 const scripts = ['sw.js', ...fs.readdirSync(at('js')).map((file) => `js/${file}`)];
@@ -27,7 +25,7 @@ for (const file of [...pages, ...scripts]) {
     for (const [, args] of text.matchAll(/\bt\(([^()]*)/g)) for (const [, key] of args.matchAll(/'(\w+)'/g)) used.add(key);
     if (file.endsWith('.html')) {
         for (const [, ref] of text.matchAll(/(?:src|href)="([^"#:]+)"/g)) if (!fs.existsSync(at(ref))) problems.push(`${file} points to a missing file: ${ref}`);
-        for (const [url] of text.matchAll(/https:\/\/[^"<\s]+/g)) if (!url.startsWith(SITE)) problems.push(`${file} has an address outside ${SITE}: ${url}`);
+        for (const [url] of text.matchAll(/https:\/\/[^"<\s]+/g)) if (!url.startsWith(SITE) && !url.startsWith('https://github.com/JasonLovesDoggo/abacus')) problems.push(`${file} has an unexpected address: ${url}`);
     }
 }
 for (const key of direct) if (!(key in STRINGS)) problems.push(`text "${key}" is used but not defined`);
@@ -41,4 +39,4 @@ if (problems.length) {
     console.error(problems.map((problem) => `✗ ${problem}`).join('\n'));
     process.exit(1);
 }
-console.log(`✓ check: ${Object.keys(STRINGS).length} texts, ${tasks.TASKS.length} tasks`);
+console.log(`✓ check: ${Object.keys(STRINGS).length} texts`);

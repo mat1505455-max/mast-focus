@@ -5,6 +5,7 @@
   "description": "Mast Focus: a focus timer for your phone that you can't cancel on impulse.",
   "scripts": {
     "check": "node scripts/check.js",
+    "stats": "node scripts/stats.js",
     "serve": "node scripts/serve.js",
     "test:unit": "node --test tests/unit/*.test.js",
     "test:e2e": "playwright test",

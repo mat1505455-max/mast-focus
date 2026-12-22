@@ -2,12 +2,13 @@ const { expect } = require('@playwright/test');
 
 const visible = (page, screen) => page.locator(`[data-screen="${screen}"]`);
 
-// Opens the app with a clock the test controls, and fails the test on any page error
+// Opens the app with a clock that only the test moves, and fails the test on any page error
 async function openApp(page, path = '/') {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.clock.install({ time: new Date('2026-12-21T12:00:00') });
+    await page.clock.install({ time: new Date('2026-12-21T11:59:00') });
     await page.goto(path);
+    await page.clock.pauseAt(new Date('2026-12-21T12:00:00'));
     return errors;
 }
 

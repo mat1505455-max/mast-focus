@@ -45,7 +45,7 @@ main > section {
 .clock h1 { grid-row: 2; align-self: end; max-width: 8em; }
 .clock .dial-spot { grid-row: 3; width: 100%; display: grid; justify-items: center; }
 .clock .action { grid-row: 4; width: 100%; display: grid; justify-items: center; align-items: center; }
-.clock .foot { grid-row: 5; align-self: end; width: 100%; display: flex; justify-content: space-between; }
+.clock .foot { grid-row: 5; align-self: end; }
 
 @media (max-height: 640px) { .clock { gap: 1.1rem; padding-block: 0.9rem !important; } }
 
@@ -77,41 +77,33 @@ button:focus-visible, a:focus-visible, .dial:focus-visible { outline: 2px solid 
 @keyframes dial-wave { to { transform: translateX(var(--period)); } }
 
 .hold { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.hold-bar { min-height: 62px; font-size: 1.12rem; color: var(--rope-ink); background: var(--rope); overflow: hidden; }
+
+.hold { min-height: 62px; font-size: 1.12rem; color: var(--rope-ink); background: var(--rope); overflow: hidden; }
 .hold-fill { position: absolute; inset: 0; background: var(--rope-dark); transform: scaleX(0); transform-origin: left; }
 .hold.holding .hold-fill { transform: scaleX(1); transition: transform 5s linear; }
 .hold-label { position: relative; font-variant-numeric: tabular-nums; }
-.hold-circle { width: 190px; height: 190px; padding: 0; background: none; }
-.hold-disc { position: absolute; inset: 14px; border-radius: 50%; background: var(--rope); }
-.hold-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
-.hold-ring circle { fill: none; stroke: var(--ink); stroke-width: 2.5; }
-.hold-ring .track { opacity: 0.15; }
-.hold-ring .bar { stroke-dasharray: 100; stroke-dashoffset: 100; }
-.hold.holding .bar { stroke-dashoffset: 0; transition: stroke-dashoffset 5s linear; }
-.hold-count { position: relative; font-size: 2.3rem; font-weight: 300; color: var(--rope-ink); font-variant-numeric: tabular-nums; pointer-events: none; }
 
 /* --- Other screens --- */
 
 .status { font-variant-numeric: tabular-nums; color: var(--soft); }
-.task-text { font-size: 1.45rem; font-weight: 400; line-height: 1.4; text-wrap: balance; }
-.task-extra { width: 100%; min-height: 56px; display: grid; justify-items: center; }
-.pacer { width: 100%; display: grid; justify-items: center; gap: 0.5rem; }
-.pacer-visual { position: relative; display: grid; place-items: center; width: 150px; height: 150px; }
-.pacer-circle { position: absolute; inset: 0; border-radius: 50%; background: var(--rope); }
-.pacer-count { position: relative; font-size: 2.8rem; font-weight: 300; color: var(--rope-ink); }
-.pacer-phase { min-height: 1.5em; font-weight: 500; }
-.pacer-note { min-height: 1.5em; color: var(--soft); }
-.pacer-bar { width: 100%; height: 4px; margin-bottom: 0.75rem; border-radius: 2px; background: var(--fill); overflow: hidden; }
-.pacer-bar-fill { display: block; height: 100%; background: var(--rope-dark); transform-origin: left; transform: scaleX(0); }
+#arrival { width: calc(100% + 2.5rem); margin: 0 -1.4rem 0 -1.1rem; } /* from the mast to the edge of the screen */
+#arrival svg, #sea svg { display: block; width: 100%; overflow: hidden; }
+.sea.back { fill: var(--sea-back); }
+.sea.middle { fill: var(--sea-middle); }
+.sea.front { fill: var(--sea-front); }
+.ship { animation: ship 5s ease-in-out infinite alternate; }
+.sail-in { animation: sail-in 2.4s cubic-bezier(0.2, 0.7, 0.3, 1); }
+@keyframes ship { from { transform: rotate(-2.5deg) translateY(1px); } to { transform: rotate(2.5deg) translateY(-1px); } }
+@keyframes sail-in { from { transform: translateX(-200px); } }
 
-.log { align-content: start !important; justify-items: stretch !important; text-align: start !important; }
-.log ol { list-style: none; margin: 0; padding: 0; }
-.log li { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.8rem 0; border-top: 1px solid var(--fill); }
-.log li span { grid-column: 1; color: var(--soft); font-size: 0.95rem; }
-.log li b { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 400; }
-.log li strong { font-weight: 400; }
-.log nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
-.log .quiet { display: inline-flex; align-items: center; }
+.voyages { position: relative; grid-template-rows: auto auto 1fr auto; gap: 0.4rem !important; align-content: stretch !important; }
+.voyages h1 { display: grid; margin-top: 4dvh; }
+#voyages-number { font-size: 5.5rem; font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
+#sea { position: absolute; inset: auto 0 0; }
+.foot { width: 100%; display: flex; justify-content: center; gap: 1rem; }
+.voyages .foot { position: relative; grid-row: 4; justify-content: space-between; }
+.voyages .quiet { color: var(--ink); }
+.foot .quiet { display: inline-flex; align-items: center; }
 
 /* --- On a computer: the app is for the phone, so show the way there --- */
 
@@ -138,6 +130,6 @@ button:focus-visible, a:focus-visible, .dial:focus-visible { outline: 2px solid 
 
 @media (prefers-reduced-motion: reduce) {
     body, .dial-water { transition: none; }
-    .dial-wave { animation: none; }
+    .dial-wave, .ship, .sail-in { animation: none; }
     .hold.holding .bar, .hold.holding .hold-fill { transition-timing-function: steps(5); }
 }
