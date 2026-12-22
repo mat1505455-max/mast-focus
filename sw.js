@@ -1,8 +1,8 @@
 // Offline support. Network first, so a new deploy shows up on the next visit; the cache is only used when offline.
-const CACHE = 'mast-focus-v4';
+const CACHE = 'mast-focus-v5';
 const FILES = [
     './', 'styles.css', 'manifest.webmanifest', 'privacy.html',
-    'js/engine.js', 'js/strings.js', 'js/count.js', 'js/rope.js', 'js/hold.js', 'js/dial.js', 'js/mast.js', 'js/ships.js', 'js/voyages.js', 'js/card.js', 'js/app.js',
+    'js/engine.js', 'js/strings.js', 'js/count.js', 'js/rope.js', 'js/push.js', 'js/hold.js', 'js/dial.js', 'js/mast.js', 'js/ships.js', 'js/voyages.js', 'js/card.js', 'js/app.js',
     'fonts/heebo-latin.woff2', 'images/icon-192.png'
 ];
 
@@ -26,4 +26,19 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
     }).catch(async () => (await caches.match(request, { ignoreSearch: true })) || Response.error()));
+});
+
+// The voyage has ended. The push itself is empty; js/push.js left the text here. iOS wants a notification for every push.
+self.addEventListener('push', (event) => {
+    event.waitUntil((async () => {
+        const note = await caches.match('./note', { cacheName: 'note' });
+        const { title, body } = note ? await note.json() : { title: 'You made it through!', body: '' };
+        (await self.registration.getNotifications()).forEach((notice) => notice.close());
+        await self.registration.showNotification(title, { body, tag: 'voyage-end', icon: 'images/icon-192.png' });
+    })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(self.clients.matchAll({ type: 'window' }).then(([open]) => (open ? open.focus() : self.clients.openWindow('./'))));
 });

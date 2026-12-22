@@ -18,6 +18,7 @@ Odysseus appears in the launch video, the post and one paragraph of the README.
 | When does it end? | The heading says it: “Tie me to the mast until 16:50”, and the dial below says how long | People plan around the clock, not around minutes |
 | What have I done today? | One line on the first screen, only once there is something to show. Time before leaving early counts | A good day should be visible. An empty one doesn't need pointing out |
 | What does tying sound like? | Rope dragging, creaking and biting into the wood, tighter each turn. Made in code, no audio file | The sound is the feedback, like the rope itself |
+| How do you know it ended? | A notification with the minutes and coins. The phone asks once, after a tap on the tied screen | The phone is in another room, so the end has to reach you. Nobody is asked before they know why |
 | Where are the instructions? | There are none | People try things. Small print looks cheap and nobody reads it |
 | Where is the name? | On the icon, the share card and the computer page. Not on the app's screens | You know which app you opened |
 | Can you leave early? | Always, slowly: wait 60s, then 120s, then 180s. The exit stays open for 60s, then closes again | Long enough for most impulses to pass, never traps anyone. A hard lock can be distressing for people with trauma |
@@ -47,6 +48,8 @@ Odysseus appears in the launch video, the post and one paragraph of the README.
   tabs can't stop or stretch it.
 - `count.js` calls [Abacus](https://github.com/JasonLovesDoggo/abacus), a free counter that needs no account. It sends only
   the counter's name, only from the real site, and not when the browser asks not to be tracked. `npm run stats` reads it.
+- `push.js` shows “Tied to the mast until 16:50” and asks `server/worker.js`, a Cloudflare Worker on the free plan, to knock when
+  the time is up. The push is empty: the server knows an address and a time, and forgets both. Deploy with `npm run deploy` in `server/`.
 - Text lives in `strings.js`. `npm run check` fails on a missing or unused text, a broken link between files, or a
   script the offline cache forgot.
 
@@ -57,7 +60,7 @@ eight people behind a private link, nicknames only, no chat. A shared voyage cou
 
 ## Known limits
 
-- No alert when a session ends while the app is closed. That would need a push server.
+- On an iPhone, notifications work only from the Home Screen icon. A countdown on the Lock Screen would need a real app.
 - On an iPhone, Safari and the Home Screen icon keep separate data.
 - The counter is run by one person and anyone can add to it, so the totals are an estimate. If it goes away, the app is unaffected.
 - Anyone determined can clear the site's data. The rope is for impulses.

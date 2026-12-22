@@ -3,3 +3,5 @@ test-results/
 playwright-report/
 /launch/
 .claude/
+.wrangler/
+.dev.vars

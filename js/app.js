@@ -1,6 +1,6 @@
 // The web app. The rules live in engine.js and the words in strings.js; this file connects them to the page.
 (function () {
-    const { engine: E, mast: Mast, hold: Hold, voyages: Voyages, ships: Ships, count: { count, countVisit }, t } = window.MF;
+    const { engine: E, mast: Mast, hold: Hold, voyages: Voyages, ships: Ships, push: Push, count: { count, countVisit }, t } = window.MF;
 
     const KEYS = {
         session: 'mast_focus_session',
@@ -75,7 +75,7 @@
             $('sea').innerHTML = Voyages.sea(finished);
         },
         ships() { shown = fleet().sailing; drawShips(); },
-        tied() { $('timer').append(dial.el); }, // the same dial, in the same place, now running out
+        tied() { $('timer').append(dial.el); $('notify').hidden = !Push.canAsk(); }, // the same dial, in the same place, now running out
         end() {
             const finished = ended.status === 'finished';
             $('end-title').textContent = t(finished ? 'finishedTitle' : 'releasedTitle');
@@ -112,10 +112,17 @@
         store.set(KEYS.session, session);
     }
 
+    const notify = () => Push.start({
+        endsAt: session.endsAt,
+        tied: t('noticeTied', { time: E.formatTime(session.endsAt) }),
+        ended: { title: t('finishedTitle'), body: t('noticeEnded', { minutes: session.minutes }) }
+    });
+
     function tie() {
         saveSession(E.createSession({ minutes: dial.minutes, ship: fleet().sailing, now: Date.now() }));
         store.remove(KEYS.hiddenAt);
         show('tied');
+        notify();
         count(`tied-${session.minutes}`);
     }
 
@@ -230,7 +237,15 @@
     $('stay').addEventListener('click', () => { saveSession(E.stayTied(session)); show('tied'); });
     $('leave').addEventListener('click', () => {
         const next = E.release(session, Date.now());
-        if (next.status === 'released') finish(next);
+        if (next.status !== 'released') return;
+        finish(next);
+        Push.cancel();
+    });
+
+    $('notify').addEventListener('click', async () => {
+        const yes = await Push.ask();
+        $('notify').hidden = !Push.canAsk();
+        if (yes && session) notify();
     });
 
     $('away-locked').addEventListener('click', () => show('tied'));
