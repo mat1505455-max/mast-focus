@@ -42,7 +42,11 @@ main > section {
 
 /* Free and tied are the same picture: heading, dial, one action. Fixed rows keep the dial in place between them. */
 .clock { grid-template-rows: 1fr 4.6rem auto 4rem 1fr; gap: 1.9rem; align-content: stretch !important; }
-.clock h1 { grid-row: 2; align-self: end; max-width: 8em; }
+.clock .today { grid-row: 1; align-self: start; font-size: min(1.1rem, 4.6vw); white-space: nowrap; color: var(--soft); }
+.today b { font-weight: 500; color: var(--ink); }
+.clock h1 { grid-row: 2; align-self: end; font-size: min(1.75rem, 7.1vw); white-space: nowrap; }
+.until { display: block; }
+.until b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .clock .dial-spot { grid-row: 3; width: 100%; display: grid; justify-items: center; }
 .clock .action { grid-row: 4; width: 100%; display: grid; justify-items: center; align-items: center; }
 .clock .foot { grid-row: 5; align-self: end; }

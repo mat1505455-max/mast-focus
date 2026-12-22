@@ -80,6 +80,19 @@
         return { count: finished.length, minutes: finished.reduce((sum, v) => sum + v.minutes, 0), finished };
     }
 
+    // Minutes tied since midnight. Leaving early still counts for the part that was done.
+    function minutesToday(log, now) {
+        const midnight = new Date(now).setHours(0, 0, 0, 0);
+        const ms = log.reduce((sum, v) => sum + Math.max(0, v.endedAt - Math.max(v.startedAt, midnight)), 0);
+        return Math.round(ms / MINUTE);
+    }
+
+    // The time of day, 24 hours: 16:50
+    function formatTime(at) {
+        const date = new Date(at);
+        return [date.getHours(), date.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':');
+    }
+
     // Minutes and seconds, also above an hour: 90:00
     function formatClock(ms) {
         const total = Math.ceil(ms / 1000);
@@ -90,7 +103,7 @@
     MF.engine = {
         MINUTE, MIN_MINUTES, MAX_MINUTES, RELEASE_WAITS, RELEASE_WINDOW,
         clampMinutes, createSession, isTied, remainingMs, progress, settle, addPull, releaseWait,
-        releaseState, requestRelease, stayTied, release, minutesTied, voyages,
-        formatClock
+        releaseState, requestRelease, stayTied, release, minutesTied, voyages, minutesToday,
+        formatClock, formatTime
     };
 })(globalThis);

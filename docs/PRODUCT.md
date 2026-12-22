@@ -15,6 +15,9 @@ Odysseus appears in the launch video, the post and one paragraph of the README.
 | Which device? | Phones only. A computer shows a QR code | The phone is the real problem, and one product is easier to make good |
 | What do you have to fill in? | Only the time, on a dial from 5 to 120 minutes in steps of 5 | Every extra question is another chance to hesitate |
 | What does the screen show while you are tied? | The dial you just turned, now counting down, and a quiet way out | You see the time you chose being used up. Nothing new to learn |
+| When does it end? | The heading says it: “Tie me to the mast until 16:50”, and the dial below says how long | People plan around the clock, not around minutes |
+| What have I done today? | One line on the first screen, only once there is something to show. Time before leaving early counts | A good day should be visible. An empty one doesn't need pointing out |
+| What does tying sound like? | Rope dragging, creaking and biting into the wood, tighter each turn. Made in code, no audio file | The sound is the feedback, like the rope itself |
 | Where are the instructions? | There are none | People try things. Small print looks cheap and nobody reads it |
 | Where is the name? | On the icon, the share card and the computer page. Not on the app's screens | You know which app you opened |
 | Can you leave early? | Always, slowly: wait 60s, then 120s, then 180s. The exit stays open for 60s, then closes again | Long enough for most impulses to pass, never traps anyone. A hard lock can be distressing for people with trauma |
@@ -24,7 +27,7 @@ Odysseus appears in the launch video, the post and one paragraph of the README.
 | Do sessions that ended early show? | No | Nothing is held against you |
 | Breathing and grounding steps? | Removed | They belonged to Focus Anchor. One tactic, done well, is the product |
 | Does getting pulled in count as a failure? | No. It is counted, and you came back | No streaks and no shame |
-| Can it block other apps? | No, browsers don't allow it. The phone goes in another room, and an iPhone automation can lead back here | Say what is true |
+| Can it block other apps? | No, browsers don't allow it. The phone goes in another room. An iPhone automation (Shortcuts) was tried and removed: it is no fun to set up | Say what is true |
 | Leaving the page | Ask on return: locked phone, or pulled in? | The browser reports both the same way, so guessing would make the count dishonest |
 | Accounts, ads, tracking | None | One link that opens and works |
 | How do we know if it's used? | Public counters with no data about people: visits, and sessions started, finished and ended early by length | Enough to learn from. Nothing to leak |

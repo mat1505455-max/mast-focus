@@ -156,20 +156,57 @@ test('ships: earn coins, buy one, and sail it', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
-test('the iPhone link counts a pull during a session, and otherwise opens the dial', async ({ page }) => {
-    await openApp(page, '/?pulled');
-    await expect(visible(page, 'home')).toBeVisible();
+test('the dial says when it ends, and the first screen how much was done today', async ({ page }) => {
+    await openApp(page); // 12:00
+    const until = page.locator('.until:visible');
+    await expect(until).toHaveText('until 12:25');
+    await expect(page.locator('#today')).toBeHidden();
+    await dragDial(page, [25, 75]);
+    await expect(until).toHaveText('until 13:15');
+    await page.clock.runFor(60 * 1000);
+    await expect(until).toHaveText('until 13:16'); // it moves while you hesitate
     await tieUp(page);
-    await page.goto('/?pulled');
-    await expect(visible(page, 'tied')).toBeVisible();
-    expect(new URL(page.url()).search).toBe('');
-    await page.clock.fastForward(25 * 60 * 1000);
-    await expect(page.locator('#end-body')).toHaveText('25 minutes, 25 coins. Voyage number 1. You got pulled 1 time and came back.');
+    await page.clock.runFor(10 * 60 * 1000);
+    await expect(until).toHaveText('until 13:16'); // and stays once you are tied
+    await page.clock.fastForward(66 * 60 * 1000);
+    await visible(page, 'end').locator('[data-go="home"]').click();
+    await expect(page.locator('#today')).toHaveText('1 h 15 min focused today');
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    for (const [width, height] of [[320, 568], [375, 812], [393, 659], [393, 852], [430, 932]]) { // the text stays between the mast and the edge
+        await page.setViewportSize({ width, height });
+        const gaps = await page.evaluate(() => {
+            const mast = document.querySelector('.mast').getBoundingClientRect().right;
+            return [...document.querySelectorAll('#today, [data-screen="home"] h1')].flatMap((el) => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const box = range.getBoundingClientRect();
+                return [box.left - mast, innerWidth - box.right];
+            });
+        });
+        expect(Math.min(...gaps), `${width}x${height}`).toBeGreaterThan(8);
+    }
+    await page.clock.fastForward(24 * 60 * 60 * 1000);
+    await page.reload();
+    await expect(page.locator('#today')).toBeHidden();
+});
+
+test('holding the button pulls the rope once a second, and letting go stops it', async ({ page }) => {
+    await openApp(page);
+    await page.evaluate(() => {
+        window.sounds = [];
+        const { play } = MF.rope;
+        MF.rope.play = (ctx, turn) => { const stop = play(ctx, turn); sounds.push(turn); return () => { stop(); sounds.push('stop'); }; };
+    });
+    await holdFor(page, page.locator('#tie .hold'), 2);
+    await expect.poll(() => page.evaluate(() => sounds.at(-1))).toBe('stop');
+    await page.evaluate(() => { sounds.length = 0; });
+    await tieUp(page);
+    expect(await page.evaluate(() => sounds)).toEqual([1, 2, 3, 4, 5]);
 });
 
 test('nothing overflows sideways, on any page', async ({ page }) => {
     await page.goto('/');
-    for (const url of ['/', '/iphone.html', '/privacy.html']) {
+    for (const url of ['/', '/privacy.html']) {
         await page.goto(url);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), url).toBeLessThanOrEqual(0);
     }
@@ -189,7 +226,7 @@ test('it works offline after the first visit', async ({ page, context }) => {
     });
     await context.setOffline(true);
     await page.reload();
-    await expect(page.locator('[data-screen="home"] h1')).toHaveText('Tie me to the mast for');
+    await expect(page.locator('[data-screen="home"] h1')).toHaveText(/^Tie me to the mast until \d\d:\d\d$/);
     await expect(page.locator('.mast-turn').first()).toBeAttached();
 });
 

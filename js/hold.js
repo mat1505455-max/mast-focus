@@ -1,4 +1,4 @@
-// Press-and-hold with sound and vibration.
+// Press-and-hold with vibration and the sound of the rope: one turn a second.
 (function (root) {
     const MF = root.MF = root.MF || {};
     const { t } = MF;
@@ -49,6 +49,16 @@
         };
         showCount(null);
         let timer = null;
+        let held = 0;
+        let letGo = null; // stops the rope that is being pulled now
+
+        // The first press also wakes the audio up, so the rope waits for it
+        function pullRope(turn) {
+            if (!audioCtx) return;
+            const play = () => { letGo = MF.rope.play(audioCtx, turn); };
+            if (audioCtx.state === 'running') play();
+            else audioCtx.resume().then(() => { if (timer && turn === held + 1) play(); }).catch(() => {});
+        }
 
         function reset() {
             clearTimeout(timer);
@@ -60,10 +70,9 @@
         function start() {
             if (timer) return;
             unlockAudio();
-            let held = 0;
+            held = 0;
             showCount(HOLD_SECONDS);
             button.classList.add('holding');
-            playTone(440, 0.15);
             buzz([200, 100, 200]);
             timer = setInterval(() => {
                 held++;
@@ -71,20 +80,21 @@
                 if (held >= HOLD_SECONDS) {
                     reset();
                     buzz(500);
-                    playTone(660, 0.4);
                     onDone();
                     return;
                 }
                 showCount(HOLD_SECONDS - held);
                 buzz(100);
-                playTone(440, 0.1);
+                pullRope(held + 1);
             }, 1000);
+            pullRope(1);
         }
 
         function stop() {
             unlockAudio();
             if (!timer) return;
             reset();
+            if (letGo) letGo();
             buzz(0);
             onTick(0);
         }

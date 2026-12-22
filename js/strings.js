@@ -5,6 +5,10 @@
 
     const count = (n, one, many) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
+    const duration = (minutes) => [
+        minutes >= 60 && `${Math.floor(minutes / 60)} h`, minutes % 60 && `${minutes % 60} min`
+    ].filter(Boolean).join(' ');
+
     const STRINGS = {
         minutes: ({ n }) => count(n, 'minute', 'minutes'),
         holdLabel: 'Press and hold for {n} seconds',
@@ -12,10 +16,13 @@
 
         desktop: 'Made for your phone. Scan to open.',
         slogan: 'Not willpower. Tactics.',
-        homeTitle: 'Tie me to the mast for',
+        until: 'until',
+        homeTitle: 'Tie me to the mast',
+        todayTime: ({ minutes }) => duration(minutes),
+        todayLabel: 'focused today',
         dialLabel: 'Minutes',
         dialLeft: '{time} left',
-        tiedTitle: 'Tied to the mast for',
+        tiedTitle: 'Tied to the mast',
         tieMe: 'Tie me up!',
 
         untie: 'Untie me',
@@ -58,11 +65,8 @@
         shipBuy: 'Buy for {price}',
         shipShort: '{n} to go',
         voyagesTitle: ({ n }) => (n === 0 ? 'No voyages yet' : n === 1 ? 'voyage' : 'voyages'),
-        voyagesTime: ({ minutes }) => (minutes === 0 ? 'Your first ship is waiting.' : `${[
-            minutes >= 60 && `${Math.floor(minutes / 60)} h`, minutes % 60 && `${minutes % 60} min`
-        ].filter(Boolean).join(' ')} at sea`),
+        voyagesTime: ({ minutes }) => (minutes === 0 ? 'Your first ship is waiting.' : `${duration(minutes)} at sea`),
 
-        linkIphone: 'iPhone',
         linkPrivacy: 'Privacy',
 
         back: 'Back'

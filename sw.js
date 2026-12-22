@@ -1,8 +1,8 @@
 // Offline support. Network first, so a new deploy shows up on the next visit; the cache is only used when offline.
-const CACHE = 'mast-focus-v3';
+const CACHE = 'mast-focus-v4';
 const FILES = [
-    './', 'styles.css', 'manifest.webmanifest', 'iphone.html', 'privacy.html',
-    'js/engine.js', 'js/strings.js', 'js/count.js', 'js/hold.js', 'js/dial.js', 'js/mast.js', 'js/ships.js', 'js/voyages.js', 'js/card.js', 'js/app.js',
+    './', 'styles.css', 'manifest.webmanifest', 'privacy.html',
+    'js/engine.js', 'js/strings.js', 'js/count.js', 'js/rope.js', 'js/hold.js', 'js/dial.js', 'js/mast.js', 'js/ships.js', 'js/voyages.js', 'js/card.js', 'js/app.js',
     'fonts/heebo-latin.woff2', 'images/icon-192.png'
 ];
 

@@ -23,7 +23,8 @@
 <body>
     <main>
         <section data-screen="home" class="clock" hidden>
-            <h1 data-t="homeTitle"></h1>
+            <p id="today" class="today" hidden><b id="today-time"></b> <span data-t="todayLabel"></span></p>
+            <h1><span data-t="homeTitle"></span> <span class="until"><span data-t="until"></span> <b></b></span></h1>
             <div class="dial-spot" id="dial"></div>
             <div class="action" id="tie"></div>
             <div class="foot">
@@ -32,7 +33,7 @@
         </section>
 
         <section data-screen="tied" class="clock" hidden>
-            <h1 data-t="tiedTitle"></h1>
+            <h1><span data-t="tiedTitle"></span> <span class="until"><span data-t="until"></span> <b></b></span></h1>
             <div class="dial-spot" id="timer"></div>
             <div class="action"><button type="button" class="quiet" id="untie" data-t="untie"></button></div>
         </section>
@@ -72,7 +73,6 @@
             <div class="foot">
                 <button type="button" class="quiet" data-go="home" data-t="back"></button>
                 <button type="button" class="quiet" data-go="ships" data-t="shipsLink"></button>
-                <a class="quiet" href="iphone.html" data-t="linkIphone"></a>
                 <a class="quiet" href="privacy.html" data-t="linkPrivacy"></a>
             </div>
         </section>
@@ -99,6 +99,7 @@
     <script src="js/engine.js"></script>
     <script src="js/strings.js"></script>
     <script src="js/count.js"></script>
+    <script src="js/rope.js"></script>
     <script src="js/hold.js"></script>
     <script src="js/dial.js"></script>
     <script src="js/mast.js"></script>

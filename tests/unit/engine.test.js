@@ -77,3 +77,15 @@ test('the clock shows minutes and seconds', () => {
     assert.equal(E.formatClock(min(90)), '90:00');
     assert.equal(E.formatClock(1), '00:01');
 });
+
+test('today: early endings count for what was done, and midnight cuts a session in two', () => {
+    const at = (day, hour, minute) => new Date(2026, 11, day, hour, minute).getTime();
+    const log = [
+        { startedAt: at(20, 10, 0), endedAt: at(20, 11, 0) },
+        { startedAt: at(20, 23, 40), endedAt: at(21, 0, 20) },
+        { startedAt: at(21, 9, 0), endedAt: at(21, 9, 7), status: 'released' }
+    ];
+    assert.equal(E.minutesToday(log, at(21, 12, 0)), 27);
+    assert.equal(E.minutesToday(log, at(22, 0, 0)), 0);
+    assert.equal(E.formatTime(at(21, 9, 5)), '09:05');
+});

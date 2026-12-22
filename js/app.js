@@ -43,7 +43,7 @@
 
     const mast = Mast.create();
     document.body.append(mast);
-    const dial = window.MF.dial.mount($('dial'));
+    const dial = window.MF.dial.mount($('dial'), { onChange: () => tick() });
 
     const voyages = () => E.voyages(store.get(KEYS.log, []));
     const fleet = () => store.get(KEYS.fleet, null) || Ships.newFleet();
@@ -56,6 +56,9 @@
 
     const onEnter = {
         home() {
+            const minutes = E.minutesToday(store.get(KEYS.log, []), Date.now());
+            $('today').hidden = minutes < 1;
+            $('today-time').textContent = t('todayTime', { minutes });
             $('dial').append(dial.el);
             dial.choose();
             holdControl = Hold.mountHold($('tie'), {
@@ -132,11 +135,13 @@
         }
     }
 
-    const addPull = () => saveSession(E.addPull(session, Date.now()));
+    // The time of day it ends completes the heading: "Tie me to the mast until 16:50"
+    const showUntil = (at) => document.querySelectorAll('.until b').forEach((el) => { el.textContent = E.formatTime(at); });
 
     function tick() {
         const now = Date.now();
         if (!session) {
+            showUntil(now + dial.minutes * E.MINUTE);
             document.title = screen === 'end' && ended.status === 'finished' ? t('finishedTitle') : 'Mast Focus';
             return;
         }
@@ -145,6 +150,7 @@
 
         const left = E.remainingMs(session, now);
         dial.countDown(left);
+        showUntil(session.endsAt);
         document.title = `${E.formatClock(left)} · Mast Focus`;
 
         if (screen === 'beg') {
@@ -228,7 +234,7 @@
     });
 
     $('away-locked').addEventListener('click', () => show('tied'));
-    $('away-pulled').addEventListener('click', () => { addPull(); show('tied'); });
+    $('away-pulled').addEventListener('click', () => { saveSession(E.addPull(session, Date.now())); show('tied'); });
 
     $('share').addEventListener('click', async () => {
         $('share').disabled = true;
@@ -259,13 +265,6 @@
     // --- Start ---
 
     window.MF.applyStrings(document);
-    const params = new URLSearchParams(location.search);
-    if (params.has('pulled')) {
-        // Opened by the iPhone automation, right after a distracting app was launched
-        history.replaceState(null, '', location.pathname);
-        store.remove(KEYS.hiddenAt);
-        if (session && E.isTied(session, Date.now())) addPull();
-    }
     show(session ? 'tied' : 'home', { focus: false });
     if (isPhone) askAboutAbsence();
     countVisit();
